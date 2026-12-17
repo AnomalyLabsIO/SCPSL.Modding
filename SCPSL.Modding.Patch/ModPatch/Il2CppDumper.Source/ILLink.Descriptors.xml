@@ -1,0 +1,5 @@
+<linker>
+  <!-- BinaryStream and Metadata read the finite, vendored binary record models by
+       reflection. Preserve their fields, attributes and constructors in NativeAOT. -->
+  <assembly fullname="SCPSL.Modding.Patch.Il2CppDumper" preserve="all" />
+</linker>

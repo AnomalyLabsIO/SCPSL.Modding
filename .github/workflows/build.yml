@@ -1,0 +1,49 @@
+name: Build Windows package
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: windows-2025
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          path: SCPSL.Modding
+          persist-credentials: false
+
+      - name: Read MelonLoader revision
+        id: loader
+        shell: pwsh
+        run: |
+          $sha = (Get-Content -Raw SCPSL.Modding/MelonLoader.version).Trim()
+          if ($sha -cnotmatch '^[0-9a-f]{40}$') { throw 'Expected a full MelonLoader commit SHA.' }
+          "sha=$sha" >> $env:GITHUB_OUTPUT
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          repository: AnomalyLabsIO/MelonLoader
+          ref: ${{ steps.loader.outputs.sha }}
+          path: MelonLoader
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Build and verify win-x64 ZIP
+        shell: pwsh
+        working-directory: SCPSL.Modding
+        run: ./package.ps1
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          path: SCPSL.Modding/build/SCPSL.Modding.win-x64.zip
+          archive: false
+          if-no-files-found: error

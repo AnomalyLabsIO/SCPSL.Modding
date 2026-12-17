@@ -1,0 +1,10 @@
+/build/
+**/bin/
+**/obj/
+**/__pycache__/
+.vs/
+.idea/
+*.user
+*.suo
+*.DotSettings.user
+*.pyc

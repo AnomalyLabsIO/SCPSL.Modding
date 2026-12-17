@@ -1,0 +1,145 @@
+2 106_breathing
+2 1344RemoveBuildUpDiegetic
+2 1344RemoveNonDiegetic
+2 1344UseNonDiegetic
+2 1576_Loop_main
+2 173 Chase V1
+2 173 Drums
+2 173 Encounter2(1)
+2 173 Jumpscare(1)
+2 1853_Subtle_Heartbeat
+2 244Emit3
+2 3114 Die
+1 3114VAEdited-009
+1 3114VAEdited-010
+1 3114VAEdited-017
+1 3114VAEdited-019
+1 3114VAEdited-020
+1 3114VAEdited-021
+1 3114VAEdited-022
+1 3114VAEdited-028
+1 3114VAEdited-035
+1 3114VAEdited-037
+1 3114VAEdited-046
+1 3114VAEdited-061
+1 3114VAEdited-062
+1 3114VAEdited-071
+1 3114VAEdited-076
+1 3114VAEdited-080
+1 3114VAEdited-090
+1 3114VAEdited-093
+1 3114VAEdited-094
+1 3114VAEdited-095
+1 3114VAEdited-096
+1 3114VAEdited-100
+1 3114VAEdited-105
+1 3114VAEdited-106
+1 3114VAEdited-116
+1 3114VAEdited-117
+1 3114VAEdited-125
+1 3114VAEdited-133
+1 3114VAEdited-135
+2 7 feet tall
+2 939 Exhaustion
+2 939 Idle Breathing 2
+2 939 Running2
+2 A207_SAVE
+2 Afflicted
+2 all those freaky powers
+2 almost hit something
+2 Ambient1
+2 Ambient6
+2 Ambient7
+2 Ambient9
+2 bar down in queens
+2 Bonus_Spooky_thing
+2 Call of the Doctor
+2 cassette noise
+2 couple of rounds
+2 Diesel
+2 different facility
+2 Disguise End Warning
+2 docile nontarget chase
+2 Docile_to_Rage
+2 doin pretty good
+2 door_whir
+2 drowning constantly
+2 ElecticalExplosion
+2 EVIL_CANDY_LAUGH_1
+2 eye opener
+2 feels good to be back
+2 FireBroken
+2 FireHeavy
+2 FocusAmbiance
+2 FocusGrowl
+2 gas mask
+2 got a plan
+2 GreenCandy
+2 Growl
+2 gun beats whatever you are
+2 hate that part
+2 HCZ Bulkhead Door Close
+2 Heavy Containment Rotate
+2 HypothermiaLoop
+2 i may not have eyes
+2 Impersonation096_1
+2 Impersonation096_2
+2 INSPECT
+2 Inspect 0
+2 Inspect 1
+2 Inspect 2
+2 Inspect 3
+2 LightBulbAmbiance
+2 LightBulbAmbiance2
+2 LightBulbDrop
+2 LightBulbThrowLights
+2 louder_near_doctor_passive
+2 manic laughter
+2 Marshmallow Ambient Beta
+2 metal_candy_music_v1
+2 metal_candy_music_v2
+2 MicroExplosionSizzle
+2 necksnap mcgee
+2 new_heavy_alarm
+2 no more bones
+2 no not now
+2 no not now 2
+2 not here not again
+2 partners in crime
+2 partners in crime or justice
+2 pinata_trigger_35
+2 PlayerWasSeen
+2 pleased to meet ya
+2 pocket this dimension
+2 Pumpkin018Laugh
+2 Purple Candy BREATHING
+2 Purple Candy FAT
+2 Rage_Loop
+2 Rage_to_Docile
+2 say what year is it
+2 Scanner Scanning
+2 ScannerFound
+2 Scp018Fuse
+2 scraping was getting on my nerves
+2 Shyguy_Killed
+2 Sinkhole
+2 Skele_JUMPSCARE_V2
+2 sobbing
+2 StopFiringHeavy
+2 sweet oxygen
+2 tape call of the flingos
+2 Tesla_IdleEnd
+2 that stings
+2 thought hed never shut up
+2 thought i heard something
+2 Transformation_Off
+2 use and discard tape
+2 waterboarding
+2 what went wrong
+2 WhisperLoop
+2 WindLoopFinal
+2 WindUpHeavy
+2 Yellow Sugar Rush v1
+2 you do know how to shoot right
+2 you fellas from outta town
+2 you know where youre goin

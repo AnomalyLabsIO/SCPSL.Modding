@@ -1,0 +1,166 @@
+{
+  "sourceRepository": "https://github.com/AnomalyLabsIO/SCPSL-ModPatch",
+  "sourceRevision": "b06956f6610c14a1a12c3f9b8b763047dbdbd917",
+  "sourceDescription": "Copied from the working tree; hashes identify the exact inputs independently of repository revision.",
+  "copiedAtUtc": "2026-12-11T02:56:05.0614427Z",
+  "files": [
+    {
+      "source": "SCPSL ModPatch/GameVersion.cs",
+      "destination": "GameVersion.cs",
+      "sha256": "DAA1D0792738F17FCFC2FD8D3D4E8F720ECC354CE9E419EB35B3AEC7DFB73207"
+    },
+    {
+      "source": "SCPSL ModPatch/GameVersionNotFoundException.cs",
+      "destination": "GameVersionNotFoundException.cs",
+      "sha256": "EBF0549974777EFB7AFCD2A9EB88E88E6127443EE74170B54A809B18891468DA"
+    },
+    {
+      "source": "SCPSL ModPatch/Il2CppDumper/Il2CppDumper.dll",
+      "destination": "Il2CppDumper/Il2CppDumper.dll",
+      "sha256": "22410645DA3087E4B282423D08E6CDF56912D6721EBBC3A1904F725BDB0F812F"
+    },
+    {
+      "source": "Shared_Files/patchinfo.json",
+      "destination": "patchinfo.json",
+      "sha256": "2B3666CC395F30A6DD671C5E62687F2996D0E6451EA662A5C72A6A289BC0EF37"
+    },
+    {
+      "source": "LICENSE",
+      "destination": "LICENSE.txt",
+      "sha256": "672499C796DFF77B09A711C774EF5D36207493281FB9639348D93DD1DDE81501"
+    },
+    {
+      "source": "licenses/Il2CppDumper/LICENSE.txt",
+      "destination": "licenses/Il2CppDumper/LICENSE.txt",
+      "sha256": "373BD2ED813EAA8245D1290138985C6FB025D588DB254602720697455AE36C6C"
+    },
+    {
+      "source": "licenses/Il2CppDumper/README.md",
+      "destination": "licenses/Il2CppDumper/README.md",
+      "sha256": "685FF753FA952CDE993EC06AF1EDC7B3E72C18517E560666B1858E25B570A63D"
+    },
+    {
+      "source": "SCPSL ModPatch/PatchUtils/BinaryPatchPlan.cs",
+      "destination": "PatchUtils/BinaryPatchPlan.cs",
+      "sha256": "A1E7130539D9BECC4AADADF9BEE07CAF43A34834F0D1D6F8C744887C172F84CE"
+    },
+    {
+      "source": "SCPSL ModPatch/PatchUtils/BytePattern.cs",
+      "destination": "PatchUtils/BytePattern.cs",
+      "sha256": "A01CFBC8FD4E7F275CD4FCEB982D8A7BD3BD9B580950DFBAAB3317DDCB69B9A1"
+    },
+    {
+      "source": "SCPSL ModPatch/PatchUtils/LegacyReleaseVersionReader.cs",
+      "destination": "PatchUtils/LegacyReleaseVersionReader.cs",
+      "sha256": "033D42B9177AED4176C55BF7671A05C4A91C2E829529A79E8DF744D6AABBCE0A"
+    },
+    {
+      "source": "SCPSL ModPatch/PatchUtils/ModPatchResourceReader.cs",
+      "destination": "PatchUtils/ModPatchResourceReader.cs",
+      "sha256": "910658F9424B0C700C9C0FEEE956033A32EE53E6082FDB0A5189B3998E708282"
+    },
+    {
+      "source": "SCPSL ModPatch/PatchUtils/NativeMethodMap.cs",
+      "destination": "PatchUtils/NativeMethodMap.cs",
+      "sha256": "7EC02B21A9722A256BB85825E1A9D0446B26D6B7A28E837240F9EBF6BA79448A"
+    },
+    {
+      "source": "SCPSL ModPatch/PatchUtils/Patcher.cs",
+      "destination": "PatchUtils/Patcher.cs",
+      "sha256": "C53B8E1C843310F6E0544914AB30A6836ABEF4CF23C73F91EA3A3E9E72F97C05"
+    },
+    {
+      "source": "SCPSL ModPatch/PatchUtils/PatchInfo.cs",
+      "destination": "PatchUtils/PatchInfo.cs",
+      "sha256": "337E34706C70683ACE81F3859958831173CB0EB2CC821EFD764F8A66C8EC2964"
+    },
+    {
+      "source": "SCPSL ModPatch/PatchUtils/PatchOutcome.cs",
+      "destination": "PatchUtils/PatchOutcome.cs",
+      "sha256": "714F42A9E23BD7E96BD7563CE50FAB169265C26B8086BFE3E0363A00665C7ABD"
+    },
+    {
+      "source": "SCPSL ModPatch/PatchUtils/PatchSession.cs",
+      "destination": "PatchUtils/PatchSession.cs",
+      "sha256": "574E5A38AA89A98A5A2C8A3B924F7C570DCFC296601BDF8D596EBFF060E1CDDC"
+    },
+    {
+      "source": "SCPSL ModPatch/PatchUtils/PatchStamp.cs",
+      "destination": "PatchUtils/PatchStamp.cs",
+      "sha256": "39DF5873319B61A77D9B493007F25D2434AB522046D5C5E26A21027C5F0CD367"
+    },
+    {
+      "source": "SCPSL ModPatch/PatchUtils/PatchTargetResolver.cs",
+      "destination": "PatchUtils/PatchTargetResolver.cs",
+      "sha256": "291F83A025D19D74805D7C92CB38806612EBECD622CA57954421CC1C7D0B8D44"
+    },
+    {
+      "source": "SCPSL ModPatch/PatchUtils/PeResourceWriter.cs",
+      "destination": "PatchUtils/PeResourceWriter.cs",
+      "sha256": "72460A27B6746E1CE9DE0F1A06F8BF707832DFFAF3729B816B34AD670400A2B9"
+    },
+    {
+      "source": "SCPSL ModPatch/IL2Cpp/FileIsProtectedException.cs",
+      "destination": "IL2Cpp/FileIsProtectedException.cs",
+      "sha256": "FDDD01C292D126F8E1B1ED1067C4031AAFC44BE30E761066E9F2BFAC84F273A9"
+    },
+    {
+      "source": "SCPSL ModPatch/IL2Cpp/Il2CppDumperWorker.cs",
+      "destination": "IL2Cpp/Il2CppDumperWorker.cs",
+      "sha256": "9DE01726C7036327EF6CEC53ED906039A56E14142BC6E05CC3F96FE5BD0B986B"
+    },
+    {
+      "source": "SCPSL ModPatch/IL2Cpp/Il2cppInitException.cs",
+      "destination": "IL2Cpp/Il2cppInitException.cs",
+      "sha256": "5D4252C0A1AECDFCB9B9B43533A55CBCCA691EEE169B2117A88A440F5133E6CD"
+    },
+    {
+      "source": "SCPSL ModPatch/IL2Cpp/Il2cppManager.cs",
+      "destination": "IL2Cpp/Il2cppManager.cs",
+      "sha256": "D1F3EC8D84190DBD211F0C27367A43490C908BBC82777C834237DC40097A1449"
+    },
+    {
+      "source": "SCPSL ModPatch/IL2Cpp/V39MethodMap.cs",
+      "destination": "IL2Cpp/V39MethodMap.cs",
+      "sha256": "9B8E372C57205875645FE05974184F9DD7A987E194BC6EF0BEF9EC1EBD38D634"
+    },
+    {
+      "source": "SCPSL ModPatch/FASM/FASM.cs",
+      "destination": "FASM/FASM.cs",
+      "sha256": "40A12CA504AD7F08419C47F9093813352F25BB0F18E6E3EB259E1E52C200407E"
+    },
+    {
+      "source": "SCPSL ModPatch/FASM/FasmAssembleException.cs",
+      "destination": "FASM/FasmAssembleException.cs",
+      "sha256": "060F50FC4F7954A8933691488CE07DCB885776160D381723A91EFE94B70B37F8"
+    },
+    {
+      "source": "SCPSL ModPatch/Extensions/ByteArrayExtensions.cs",
+      "destination": "Extensions/ByteArrayExtensions.cs",
+      "sha256": "F435C082E4B67ED78E2DA6D6BF852A96EC2D83EA31D4D48454D7CC94F7347458"
+    },
+    {
+      "source": "SCPSL ModPatch/Unpacker.cs",
+      "destination": "Unpacker.cs",
+      "sha256": "A12D46235F20A7A2166E574280F2A42A150C7C224B522B703B8BA7B5AE11F63F"
+    }
+  ],
+  "adaptations": [
+    "NativeAOT uses source-generated JSON. Schema 1 adds optional parserMetadataSha256 for fast reuse of a validated metadata layout. Absent or changed identities trigger native validation.",
+    "PatchUtils/Patcher.cs and PatchUtils/PatchStamp.cs share the configured write encoder with receipt validation and stage one guarded image using the original path for provenance.",
+    "The player validates all v39 definitions, retains candidate methods and reuses native ranges until mutation. The vendored BinaryStream caches field layouts by type and parser version.",
+    "Unpacker.cs compiles the interactive Windows Forms helper only when WINDOWS is defined; headless unpacking and base-hash recovery remain copied from upstream.",
+    "IL2Cpp/Il2cppManager.cs deserializes legacy script JSON through the vendored parser source-generated context.",
+    "PatchUtils/PatchSession.cs supplies parser metadata in memory and omits GUI metadata writes. The player does not include the bundle correction utility.",
+    "PatchUtils/PatchStamp.cs uses a set-only LegacyVerified property rather than init-only so source-generated JSON invokes validation only when the old verified field is present."
+  ],
+  "integration": {
+    "entryPoint": "SCPSL_Modding_PrepareGameV1",
+    "originalEquivalent": "patch --patch-only --metadata-mode preserve --bundle-version-mode preserve",
+    "embeddedManifest": "SCPSL.Modding.Patch.patchinfo.json",
+    "pipeline": "PatchSession.Load -> Patcher.PatchGameAssembly -> Patcher.WriteStage -> guarded DLL installation -> SCPSL_GAME_VERSION and SCPSL_METADATA_VERSION for MelonLoader",
+    "completion": "SCPSL_MODPATCH receipt with matching manifest and configured writes; data-only SCPSL_MODDING_PATCH recipes do not establish completion",
+    "optionalFasm": "Original external fasm_binaries/FASM.exe behavior retained. No bundled manifest profile uses it.",
+    "protectedInputs": "Original headless behavior retained: fail on protected input; GUI download/unpack workflow is not run by the player."
+  }
+}

@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <PublishAot>true</PublishAot>
+    <NativeLib>Shared</NativeLib>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <OptimizationPreference>Size</OptimizationPreference>
+    <IlcFoldIdenticalMethodBodies>true</IlcFoldIdenticalMethodBodies>
+    <Version>3.2.0</Version>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Remove="ModPatch/Il2CppDumper.Source/**/*.cs" />
+    <Compile Include="../SCPSL.FastResources/AudioProfile.cs;../SCPSL.FastResources/AudioSettings.cs" />
+    <EmbeddedResource Include="../SCPSL.FastResources/Clips.txt" LogicalName="SCPSL.FastResources.Clips.txt" />
+    <ProjectReference Include="ModPatch/Il2CppDumper.Source/SCPSL.Modding.Patch.Il2CppDumper.csproj" />
+    <TrimmerRootDescriptor Include="ModPatch/Il2CppDumper.Source/ILLink.Descriptors.xml" />
+    <PackageReference Include="Iced" Version="1.21.0" />
+    <PackageReference Include="System.IO.Hashing" Version="9.0.5" />
+    <EmbeddedResource Include="ModPatch/patchinfo.json" LogicalName="SCPSL.Modding.Patch.patchinfo.json" />
+    <EmbeddedResource Include="ModPatch/LICENSE.txt;ModPatch/licenses/Il2CppDumper/LICENSE.txt;ModPatch/provenance.json" />
+  </ItemGroup>
+</Project>

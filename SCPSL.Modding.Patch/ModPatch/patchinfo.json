@@ -1,0 +1,429 @@
+// Comments are valid in this JSON file
+{
+  "versionRanges": [
+    {
+      "versionRange": "9.0.0 – 9.1.3",
+      "versionFrom": "9.0.0",
+      "versionTo": "9.1.3",
+      "cleanLauncherPath": "./clean_launchers/2019.3.0b9/SCPSL.exe",
+      "cleanLauncherUrl": "https://raw.githubusercontent.com/AnomalyLabsIO/SCPSL-ModPatch/refs/heads/master/Shared_Files/clean_launchers/2019.3.0b9/SCPSL.exe",
+      "metadataVersion": 24,
+      "methods": {
+        "patchMethods": [
+          {
+            "name": "CentralAuthManager$$Authentication",
+            "patchData": "[RET]",
+            "patchSize": 2,
+            "patchPattern": "40 55 53 56 57 41 54 41 56 41 57 48 81 EC"
+          }
+        ],
+        "gameVersionMethod": {
+          "name": "GameCore.Version$$.cctor"
+        }
+      }
+    },
+    {
+      "versionRange": "10.0.0 – 10.0.6",
+      "versionFrom": "10.0.0",
+      "versionTo": "10.0.6",
+      "cleanLauncherPath": "./clean_launchers/2019.3.15f1/SCPSL.exe",
+      "cleanLauncherUrl": "https://raw.githubusercontent.com/AnomalyLabsIO/SCPSL-ModPatch/refs/heads/master/Shared_Files/clean_launchers/2019.3.15f1/SCPSL.exe",
+      "metadataVersion": 24,
+      "methods": {
+        "patchMethods": [
+          {
+            "name": "CentralAuthManager$$Authentication",
+            "patchData": "[RET]",
+            "patchSize": 2,
+            "patchPattern": "40 55 56 57 41 54 41 55 41 56 41 57 48 81 EC"
+          }
+        ],
+        "gameVersionMethod": {
+          "name": "GameCore.Version$$.cctor"
+        }
+      }
+    },
+    {
+      "versionRange": "10.1.0 – 11.1.4",
+      "versionFrom": "10.1.0",
+      "versionTo": "11.1.4",
+      "cleanLauncherPath": "./clean_launchers/2019.4.16f1/SCPSL.exe",
+      "cleanLauncherUrl": "https://raw.githubusercontent.com/AnomalyLabsIO/SCPSL-ModPatch/refs/heads/master/Shared_Files/clean_launchers/2019.4.16f1/SCPSL.exe",
+      "metadataVersion": 24,
+      "methods": {
+        "patchMethods": [
+          {
+            "name": "CentralAuthManager$$Authentication",
+            "patchData": "[RET]",
+            "patchSize": 2,
+            "patchPattern": "40 55 56 57 41 54 41 55 41 56 41 57 48 81 EC"
+          }
+        ],
+        "gameVersionMethod": {
+          "name": "GameCore.Version$$.cctor",
+          "majorOffset": 52,
+          "minorOffset": 70,
+          "revisionOffset": 88,
+          "typeOffset": 106
+        }
+      }
+    },
+    {
+      "versionRange": "11.1.5 – 12.0.2",
+      "versionFrom": "11.1.5",
+      "versionTo": "12.0.2",
+      "cleanLauncherPath": "./clean_launchers/2019.4.16f1/SCPSL.exe",
+      "cleanLauncherUrl": "https://raw.githubusercontent.com/AnomalyLabsIO/SCPSL-ModPatch/refs/heads/master/Shared_Files/clean_launchers/2019.4.16f1/SCPSL.exe",
+      "metadataVersion": 24,
+      "methods": {
+        "patchMethods": [
+          {
+            "name": "LauncherCommunicator$$.cctor",
+            "patchOffset": 0,
+            "patchData": "[RET]",
+            "patchSize": 4
+          },
+          {
+            "name": "LauncherAssetScanProgressBar$$Update",
+            "patchData": "[RET]",
+            "patchSize": 2,
+            "patchPattern": "40 53 48 83 EC 30 80 3D ?? ?? ?? ?? 00 48 8B D9 75 ??"
+          },
+          {
+            "name": "SimpleMenu.<StartLoad>d__10$$MoveNext",
+            "patchData": "[NOP][NOP][NOP]EB1B",
+            "patchSize": 5,
+            "patchPattern": "80 39 00 75 1B"
+          },
+          {
+            "name": "CentralAuthManager$$Authentication",
+            "patchData": "[RET]",
+            "patchSize": 2,
+            "patchPattern": "40 55 56 57 41 54 41 55 41 56 41 57 48 81 EC"
+          }
+        ],
+        "gameVersionMethod": {
+          "name": "GameCore.Version$$.cctor",
+          "majorOffset": 52,
+          "minorOffset": 70,
+          "revisionOffset": 88,
+          "typeOffset": 106
+        }
+      }
+    },
+    {
+      "versionRange": "11.2.0 (early build)",
+      "gameAssemblySha256": "FC662B3B2B5D88FBECE05AAE6B5D4E772D9EC5ECAC85196B9977E64044A36BA6",
+      "cleanLauncherPath": "./clean_launchers/2019.4.16f1/SCPSL.exe",
+      "cleanLauncherUrl": "https://raw.githubusercontent.com/AnomalyLabsIO/SCPSL-ModPatch/refs/heads/master/Shared_Files/clean_launchers/2019.4.16f1/SCPSL.exe",
+      "metadataVersion": 24,
+      "methods": {
+        "patchMethods": [
+          {
+            "name": "CentralAuthManager$$Authentication",
+            "patchData": "[RET]",
+            "patchSize": 2,
+            "patchPattern": "40 55 56 57 41 54 41 55 41 56 41 57 48 81 EC"
+          }
+        ],
+        "gameVersionMethod": {
+          "name": "GameCore.Version$$.cctor",
+          "majorOffset": 52,
+          "minorOffset": 70,
+          "revisionOffset": 88,
+          "typeOffset": 106
+        }
+      }
+    },
+    {
+      "versionRange": "13.0.0 – 13.5.1",
+      "versionFrom": "13.0.0",
+      "versionTo": "13.5.1",
+      "cleanLauncherPath": "./clean_launchers/2021.3.17f1/SCPSL.exe",
+      "cleanLauncherUrl": "https://raw.githubusercontent.com/AnomalyLabsIO/SCPSL-ModPatch/refs/heads/master/Shared_Files/clean_launchers/2021.3.17f1/SCPSL.exe",
+      "metadataVersion": 29,
+      "methods": {
+        "patchMethods": [
+          {
+            "name": "LauncherCommunicator$$.cctor",
+            "patchOffset": 0,
+            "patchData": "[RET]",
+            "patchSize": 4
+          },
+          {
+            "name": "LauncherAssetScanProgressBar$$Update",
+            "patchData": "[RET]",
+            "patchSize": 2,
+            "patchPattern": "40 53 48 83 EC 30 80 3D ?? ?? ?? ?? 00 48 8B D9 75 ??"
+          },
+          {
+            "name": "SimpleMenu.<StartLoad>d__10$$MoveNext",
+            "patchData": "[NOP][NOP][NOP]EB1B",
+            "patchSize": 5,
+            "patchPattern": "80 39 00 75 1B"
+          },
+          {
+            "name": "CentralAuthManager$$Authentication",
+            "patchData": "[RET]",
+            "patchSize": 3,
+            "nowarning": true,
+            "patchPattern": "48 8B C4 53 56 57 41 54 41 55 41 56 41 57 48 81 EC"
+          },
+          {
+            "name": "CentralAuth.CentralAuthManager$$Authentication",
+            "patchData": "[RET]",
+            "patchSize": 3,
+            "patchifnotexists": "CentralAuthManager$$Authentication",
+            "patchPattern": "48 8B C4 53 56 57 41 54 41 55 41 56 41 57 48 81 EC"
+          }
+        ],
+        "gameVersionMethod": {
+          "name": "GameCore.Version$$.cctor",
+          "majorOffset": 125,
+          "minorOffset": 143,
+          "revisionOffset": 161,
+          "typeOffset": 197
+        }
+      }
+    },
+    {
+      "versionRange": "13.6.9",
+      "version": "13.6.9",
+      "cleanLauncherPath": "./clean_launchers/2021.3.17f1/SCPSL.exe",
+      "cleanLauncherUrl": "https://raw.githubusercontent.com/AnomalyLabsIO/SCPSL-ModPatch/refs/heads/master/Shared_Files/clean_launchers/2021.3.17f1/SCPSL.exe",
+      "metadataVersion": 29,
+      "methods": {
+        "patchMethods": [
+          {
+            "name": "LauncherCommunicator$$.cctor",
+            "patchOffset": 0,
+            "patchData": "[RET]",
+            "patchSize": 2
+          },
+          {
+            "name": "LauncherAssetScanProgressBar$$Update",
+            "patchPattern": "40 53 48 83 EC 40 80 3D ?? ?? ?? ?? 00 48 8B D9 0F 29 7C 24 20",
+            "patchData": "[RET]",
+            "patchSize": 2
+          },
+          {
+            "name": "LauncherAssetScanProgressBar$$Awake",
+            "patchPattern": "48 8B 48 08 8B 01 48 8B CB 89 43 38",
+            "patternOffset": 4,
+            "patchData": "33 C0",
+            "patchSize": 2
+          },
+          {
+            "name": "SimpleMenu.<StartLoad>d__10$$MoveNext",
+            "patchPattern": "80 39 00 75 20",
+            "patchData": "90 90 90 EB 20",
+            "patchSize": 5
+          },
+          {
+            "name": "CentralAuth.CentralAuthManager$$Authentication",
+            "patchPattern": "48 8B C4 53 56 57 41 54 41 55 41 56 41 57 48 81 EC",
+            "patchData": "[RET]",
+            "patchSize": 3
+          }
+        ],
+        "gameVersionMethod": {
+          "name": "GameCore.Version$$.cctor",
+          "autoFindOffsets": true,
+          "majorOffset": 152,
+          "minorOffset": 170,
+          "revisionOffset": 188,
+          "typeOffset": 224
+        }
+      }
+    },
+    {
+      "versionRange": "14.0.0 – 14.0.3",
+      "versionFrom": "14.0.0",
+      "versionTo": "14.0.3",
+      "cleanLauncherPath": "./clean_launchers/2021.3.17f1/SCPSL.exe",
+      "cleanLauncherUrl": "https://raw.githubusercontent.com/AnomalyLabsIO/SCPSL-ModPatch/refs/heads/master/Shared_Files/clean_launchers/2021.3.17f1/SCPSL.exe",
+      "metadataVersion": 29,
+      "methods": {
+        "patchMethods": [
+          {
+            "name": "LauncherCommunicator$$.cctor",
+            "patchOffset": 0,
+            "patchData": "[RET]",
+            "patchSize": 2
+          },
+          {
+            "name": "SimpleMenu.<StartLoad>d__8$$MoveNext",
+            "patchData": "[NOP]",
+            "patchSize": 9,
+            "patchPattern": "48 8B 48 08 48 85 C9 78 07"
+          },
+          {
+            "name": "SimpleMenu.<StartLoad>d__8$$MoveNext",
+            "patchData": "B801000000",
+            "patchSize": 13,
+            "patchPattern": "48 8B 80 B8 00 00 00 48 8B 48 08 8B 01"
+          },
+          {
+            "name": "CentralAuth.CentralAuthManager$$Authentication",
+            "patchData": "[RET]",
+            "patchSize": 3,
+            "patchPattern": "48 8B C4 53 56 57 41 54 41 55 41 56 41 57 48 81 EC"
+          }
+        ],
+        "gameVersionMethod": {
+          "name": "GameCore.Version$$.cctor",
+          "autoFindOffsets": true,
+          "majorOffset": 152,
+          "minorOffset": 170,
+          "revisionOffset": 188,
+          "typeOffset": 224
+        }
+      }
+    },
+    {
+      "versionRange": "14.1.0 – 14.1.2",
+      "versionFrom": "14.1.0",
+      "versionTo": "14.1.2",
+      "cleanLauncherPath": "./clean_launchers/6000.0.43f1/SCPSL.exe",
+      "cleanLauncherUrl": "https://raw.githubusercontent.com/AnomalyLabsIO/SCPSL-ModPatch/refs/heads/master/Shared_Files/clean_launchers/6000.0.43f1/SCPSL.exe",
+      "metadataVersion": 31,
+      "methods": {
+        "patchMethods": [
+          {
+            "name": "LauncherCommunicator$$.cctor",
+            "patchOffset": 0,
+            "patchData": "[RET]",
+            "patchSize": 2
+          },
+          {
+            "name": "SimpleMenu.<StartLoad>d__8$$MoveNext",
+            "patchData": "[NOP]",
+            "patchSize": 9,
+            "patchPattern": "48 8B 48 08 48 85 C9 78 07"
+          },
+          {
+            "name": "SimpleMenu.<StartLoad>d__8$$MoveNext",
+            "patchData": "B801000000",
+            "patchSize": 13,
+            "patchPattern": "48 8B 80 B8 00 00 00 48 8B 48 08 8B 01"
+          },
+          {
+            "name": "CentralAuth.CentralAuthManager$$Authentication",
+            "patchData": "[RET]",
+            "patchSize": 3,
+            "patchPattern": "48 8B C4 53 56 57 41 54 41 55 41 56 41 57 48 81 EC"
+          }
+        ],
+        "gameVersionMethod": {
+          "name": "GameCore.Version$$.cctor",
+          "autoFindOffsets": true,
+          "majorOffset": 152,
+          "minorOffset": 170,
+          "revisionOffset": 188,
+          "typeOffset": 224
+        }
+      }
+    },
+    {
+      "versionRange": "14.1.3 – 14.2.9",
+      "versionFrom": "14.1.3",
+      "versionTo": "14.2.9",
+      "cleanLauncherPath": "./clean_launchers/6000.0.43f1/SCPSL.exe",
+      "cleanLauncherUrl": "https://raw.githubusercontent.com/AnomalyLabsIO/SCPSL-ModPatch/refs/heads/master/Shared_Files/clean_launchers/6000.0.43f1/SCPSL.exe",
+      "metadataVersion": 31,
+      "methods": {
+        "patchMethods": [
+          {
+            "name": "LauncherCommunicator$$.cctor",
+            "patchOffset": 0,
+            "patchData": "[RET]",
+            "patchSize": 2
+          },
+          {
+            "name": "SimpleMenu.<StartLoad>d__8$$MoveNext",
+            "patchData": "[NOP]",
+            "patchSize": 9,
+            "patchPattern": "48 8B 48 08 48 85 C9 78 07"
+          },
+          {
+            "name": "SimpleMenu.<StartLoad>d__8$$MoveNext",
+            "patchData": "B801000000",
+            "patchSize": 13,
+            "patchPattern": "48 8B 80 B8 00 00 00 48 8B 48 08 8B 01"
+          },
+          {
+            "name": "CentralAuth.CentralAuthManager$$Authentication",
+            "patchData": "[RET]",
+            "patchSize": 3,
+            "patchPattern": "48 8B C4 53 56 57 41 54 41 55 41 56 41 57 48 81 EC"
+          },
+          {
+            "name": "CentralServer$$Init",
+            "patchOffset": 0,
+            "patchData": "[RET]",
+            "patchSize": 5
+          }
+        ],
+        "gameVersionMethod": {
+          "name": "GameCore.Version$$.cctor",
+          "autoFindOffsets": true,
+          "majorOffset": 152,
+          "minorOffset": 170,
+          "revisionOffset": 188,
+          "typeOffset": 224
+        }
+      }
+    },
+    { // Targets the updated 2026-11-15 private beta demo build; other 15.0 binaries need verification.
+      "versionRange": "15.0.0 (private-beta)",
+      "version": "15.0.0",
+      "buildTypeOverride": 0,
+      "cleanLauncherPath": "./clean_launchers/6000.4.11f1/SCPSL.exe",
+      "cleanLauncherUrl": "https://raw.githubusercontent.com/AnomalyLabsIO/SCPSL-ModPatch/refs/heads/master/Shared_Files/clean_launchers/6000.4.11f1/SCPSL.exe",
+      "metadataVersion": 39,
+      "methods": {
+        "patchMethods": [
+          {
+            "name": "LauncherCommunicator$$.cctor",
+            "patchPattern": "40 53 48 83 EC 20",
+            "patchData": "[RET]",
+            "patchSize": 2
+          },
+          {
+            "name": "SimpleMenu.<StartLoad>d__5$$MoveNext",
+            "patchData": "31 D2",
+            "patchSize": 12,
+            "patchPattern": "48 8B 08 48 8B 51 08 48 85 D2 78 07"
+          },
+          {
+            "name": "SimpleMenu.<StartLoad>d__5$$MoveNext",
+            "patchData": "B801000000",
+            "patchSize": 13,
+            "patchPattern": "48 8B 80 B8 00 00 00 48 8B 50 08 8B 02"
+          },
+          {
+            "name": "CentralAuth.CentralAuthManager$$Authentication",
+            "patchData": "[RET]",
+            "patchSize": 3,
+            "patchPattern": "48 8B C4 53 56 57 41 54 41 55 41 56 41 57 48 81 EC"
+          },
+          {
+            "name": "Centrals.CentralServer$$Init",
+            "patchPattern": "3E 3E 3E 3E 3E 3E 40 53 56 57 41 54 41 55 41 56 41 57 48 81 EC",
+            "patchData": "[RET]",
+            "patchSize": 8
+          }
+        ],
+        "gameVersionMethod": {
+          "name": "GameCore.Version$$.cctor",
+          "autoFindOffsets": true,
+          "majorOffset": 108,
+          "minorOffset": 126,
+          "revisionOffset": 144,
+          "typeOffset": 180,
+          "hasDemoBuildTypes": true
+        }
+      }
+    }
+  ]
+}
