@@ -150,7 +150,7 @@ def verify(exe, game, root, library):
     asset.write_bytes(patch)
     media.write_bytes(b"media-02")
     if library:
-        for rel in ("GameAssembly.dll", "SCPSL_Data/il2cpp_data/Metadata/global-metadata.dat"):
+        for rel in ("UnityPlayer.dll", "GameAssembly.dll", "SCPSL_Data/il2cpp_data/Metadata/global-metadata.dat"):
             (root / rel).parent.mkdir(exist_ok=True, parents=True)
             shutil.copyfile(game / rel, root / rel)
         prepare = ctypes.CDLL(str(library)).SCPSL_Modding_PrepareGameV1

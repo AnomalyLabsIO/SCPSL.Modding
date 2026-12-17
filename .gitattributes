@@ -1,2 +1,10 @@
 * text=auto
 *.ico binary
+
+# The patch receipt includes the SHA-256 of the embedded manifest.
+SCPSL.Modding.Patch/ModPatch/patchinfo.json text eol=crlf
+SCPSL.Modding.Patch/ModPatch/provenance.json text eol=crlf
+SCPSL.Modding.Patch/ModPatch.LICENSE.txt text eol=crlf
+SCPSL.Modding.Patch/ModPatch/**/LICENSE.txt text eol=lf
+SCPSL.FastResources/Clips.txt text eol=lf
+SCPSL.Modding.Patch/ModPatch/LICENSE.txt text eol=crlf

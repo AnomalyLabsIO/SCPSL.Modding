@@ -395,6 +395,7 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="Exports.cpp" />
+    <ResourceCompile Include="..\SCPSL\WindowsPlayerVersion.rc" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Exports.h" />
