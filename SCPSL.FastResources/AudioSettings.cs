@@ -1,7 +1,6 @@
 using System.Security.Cryptography;
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using SCPSL.Modding.Patch;
 
 namespace SCPSL.FastResources;
 
@@ -13,36 +12,29 @@ internal record AssetChange(string Original, string Prepared, string[] Changed, 
 internal sealed record AudioReceipt(int Version, bool Enabled, string Original, string Prepared, string[] Changed,
     AssetChange? Facility = null, AssetChange? Loader = null) : AssetChange(Original, Prepared, Changed);
 
+internal sealed record RefreshResult(
+    [property: JsonPropertyName("enabled")] bool Enabled,
+    [property: JsonPropertyName("preloadWind")] bool PreloadWind);
+
 [JsonSerializable(typeof(AudioReceipt))]
+[JsonSerializable(typeof(RefreshResult))]
 internal partial class AudioJson : JsonSerializerContext { }
 
 internal static class AudioSettings
 {
     private const string StateFile = "SCPSL.FastResources.json";
 
-    // Called under the player's .modpatch.lock before Unity opens the data file.
-    internal static void RefreshIfEnabled(string root)
-    {
-        try
-        {
-            Environment.SetEnvironmentVariable("SCPSL_PRELOAD_WIND", null);
-            if (File.Exists(Path.Combine(root, StateFile))) Run(root, "refresh");
-        }
-        catch (Exception ex)
-        {
-            // An optional optimization must never block startup after an engine update.
-            try { Console.Error.WriteLine($"Skipping FastResources. {ex.Message}"); }
-            catch (IOException) { }
-        }
-    }
+    // A child process cannot set the environment of the game launched next.
+    private static string RefreshOutput(bool enabled, bool preloadWind) =>
+        JsonSerializer.Serialize(new RefreshResult(enabled, preloadWind), AudioJson.Default.RefreshResult);
 
-    internal static string? Run(string root, string action)
+    internal static string Run(string root, string action)
     {
         string data = Path.Combine(root, "SCPSL_Data");
         string state = Path.Combine(root, StateFile);
         var receipt = Load(state);
         bool automatic = action == "refresh";
-        if (automatic && receipt?.Enabled != true) return null;
+        if (automatic && receipt?.Enabled != true) return RefreshOutput(false, false);
         if (action == "restore" && receipt == null)
             return "No changes recorded. Existing background settings were left alone.";
 
@@ -68,6 +60,7 @@ internal static class AudioSettings
         using var loader = Inspect(data, AudioProfile.Loader, action);
         using var shared = Inspect(data, AudioProfile.Facility, action);
         int changed = 0;
+        bool preloadWind = false;
         var status = new List<string>();
         var catalog = new HashSet<string>(StringComparer.Ordinal);
         foreach (var scan in new[] { startup, loader, shared })
@@ -120,7 +113,7 @@ internal static class AudioSettings
                     Record(receipt?.Prepared == current ? receipt : new AssetChange(current, current, []));
                 }
                 if (automatic && facility && clips.Count(c => !c.Preload) == 2)
-                    Environment.SetEnvironmentVariable("SCPSL_PRELOAD_WIND", "1");
+                    preloadWind = true;
             }
             catch (Exception ex) when (automatic)
             {
@@ -128,7 +121,7 @@ internal static class AudioSettings
             }
         }
 
-        if (automatic) return null;
+        if (automatic) return RefreshOutput(true, preloadWind);
         status.Insert(0, $"Catalog: {catalog.Count}/{AudioProfile.Startup.TargetCount} eligible clips.");
         string details = string.Join(" ", status);
         if (action == "status")

@@ -78,7 +78,7 @@ def poll_dialogs(job, captured, dismissed):
         return True
     enum_windows(window, 0)
 
-def run(executable, timeout, args):
+def run(executable, timeout, args, environment=None):
     base = executable.parent
     dialogs, seen = [], set()
     job = create_job(None, None)
@@ -90,6 +90,7 @@ def run(executable, timeout, args):
             refused.bind(("127.0.0.1", 0))  # Reserve a TCP port with no listening socket.
             proxy = f"http://127.0.0.1:{refused.getsockname()[1]}"
             env = os.environ.copy()
+            env.update(environment or {})
             env.update(HTTP_PROXY=proxy, HTTPS_PROXY=proxy, ALL_PROXY=proxy, NO_PROXY="")
             info = subprocess.STARTUPINFO(dwFlags=subprocess.STARTF_USESHOWWINDOW,
                                           wShowWindow=subprocess.SW_HIDE)

@@ -3,13 +3,11 @@ using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using Microsoft.Win32.SafeHandles;
 
-namespace SCPSL.Modding.Patch;
+namespace SCPSL.FastResources;
 
 internal static class PreparedDataFile
 {
     internal const int BufferSize = 128 * 1024;
-    // This file is reserved by the installation lock, on the destination volume.
-    internal static string StagePath(string path) => path + ".scpsl-modding.tmp";
 
     internal static FileStream OpenForReplacement(string path)
     {

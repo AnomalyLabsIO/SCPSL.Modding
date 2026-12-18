@@ -1,15 +1,14 @@
 #requires -Version 7.0
 <#
 Build the Windows x64 modding ZIP with Visual Studio C++ tools and the .NET 10 SDK.
-Extract the archive at the root of a separate SCP:SL installation. Keep the
-original SCPSL.exe and GameAssembly.dll for recovery before starting the game.
-SCPSL.FastResources.exe apply opts this copy into automatic refresh after
-compatible asset updates. Restore disables it. Both affect all launch modes.
+ModLaunch stages the player for ModPatch and installs the bundled runtime.
+The player requires a patched GameAssembly.dll. FastResources refresh is
+opt-in and runs separately before launch.
 #>
-param([string]$MelonLoaderRoot = "$PSScriptRoot\..\MelonLoader")
+param([string]$MelonLoaderBundle)
 
 $ErrorActionPreference = 'Stop'
-$loader = (Resolve-Path -LiteralPath "$MelonLoaderRoot\MelonLoader.sln").Path
+if ($MelonLoaderBundle) { $MelonLoaderBundle = (Resolve-Path -LiteralPath $MelonLoaderBundle).Path }
 $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
 $msbuild = & $vswhere -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -find 'MSBuild\**\Bin\MSBuild.exe' | Select-Object -First 1
 if (!$msbuild) { throw 'Visual Studio with the x64 C++ tools is required.' }
@@ -19,35 +18,64 @@ function Invoke-BuildStep([string]$program, [string[]]$arguments) {
     if ($LASTEXITCODE) { throw "$program failed with exit code $LASTEXITCODE" }
 }
 
+function Expand-MelonLoader([string]$bundle, [string]$destination) {
+    $name = 'MelonLoader.win-x64.zip'
+    $url = "https://github.com/AnomalyLabsIO/MelonLoader/releases/download/standalone-latest/$name"
+    $download = !$bundle
+    if ($download) { $bundle = "$destination\$name" }
+
+    # A rolling update can briefly serve the ZIP and checksum from different builds.
+    for ($attempt = 1; ; $attempt++) {
+        try {
+            if ($download) {
+                Invoke-WebRequest "$url.sha256" -OutFile "$bundle.sha256" -TimeoutSec 60
+                Invoke-WebRequest $url -OutFile $bundle -TimeoutSec 180
+            }
+            $hash = (Get-FileHash -LiteralPath $bundle -Algorithm SHA256).Hash
+            if ((Get-Content -LiteralPath "$bundle.sha256" -Raw).Trim() -ne "$hash  $name") {
+                throw "Invalid SHA-256 checksum for $name"
+            }
+            break
+        }
+        catch {
+            if (!$download -or $attempt -ge 3) { throw }
+            Write-Warning "Retrying MelonLoader download. $_"
+            Start-Sleep -Seconds (2 * $attempt)
+        }
+    }
+
+    $archive = [IO.Compression.ZipFile]::OpenRead($bundle)
+    try {
+        Write-Host "MelonLoader SHA-256 $hash"
+        if ($archive.Comment -match '^[0-9a-f]{40}$') { Write-Host "MelonLoader commit $($archive.Comment)" }
+        [IO.Compression.ZipFileExtensions]::ExtractToDirectory($archive, $destination)
+    }
+    finally { $archive.Dispose() }
+}
+
+$build = "$PSScriptRoot\build"
+$stage = New-Item -ItemType Directory -Path "$build\package\$([guid]::NewGuid().ToString('N'))"
 Push-Location -LiteralPath $PSScriptRoot
 try {
-    $build = "$PSScriptRoot\build"
     $output = "$build\SCPSL.Modding.win-x64.zip"
-    $stage = "$build\package\$([guid]::NewGuid().ToString('N'))"
+    $package = "$stage\SCPSL.Modding.win-x64.zip"
     $runtime = "$stage\MelonLoader"
-    $native = "$build\publish\win-x64"
+    $native = "$build\publish\FastResources"
+    Expand-MelonLoader $MelonLoaderBundle $stage.FullName
 
     # Link against the import library only. The game supplies UnityPlayer.dll.
     foreach ($project in 'UnityPlayerStub', 'SCPSL') {
         Invoke-BuildStep $msbuild @("$project\$project.vcxproj", '/nologo', '/v:minimal',
             '/p:Configuration=Release', '/p:Platform=x64', "/p:SolutionDir=$PSScriptRoot/")
     }
-    foreach ($project in 'SCPSL.Modding.Core', 'SCPSL.Modding.Patch', 'SCPSL.FastResources') {
-        Invoke-BuildStep dotnet @('publish', "$project\$project.csproj", '-c', 'Release',
-            '-r', 'win-x64', '-o', $native, '--nologo')
-    }
-    # A fresh loader output prevents logs, generated assemblies or old binaries
-    # from a developer's installation from entering the release.
-    Invoke-BuildStep dotnet @('build', $loader, '-c', 'Release', '-p:Platform=x64',
-        "-p:MLOutDir=$stage", '--nologo', '-v:q')
+    Invoke-BuildStep dotnet @('publish', 'SCPSL.FastResources\SCPSL.FastResources.csproj',
+        '-c', 'Release', '-r', 'win-x64', '-o', $native, '--nologo')
 
-    Copy-Item -LiteralPath "$build\bin\x64\Release\SCPSL.exe", "$native\SCPSL.Modding.Core.dll",
-        "$native\SCPSL.Modding.Patch.dll", "$native\SCPSL.FastResources.exe" -Destination $stage
-    Copy-Item -LiteralPath 'SCPSL.Modding.Patch\ModPatch.LICENSE.txt' -Destination "$runtime\Documentation"
-    Copy-Item -LiteralPath 'SCPSL.Modding.Patch\ModPatch\licenses\Il2CppDumper\LICENSE.txt' -Destination "$runtime\Documentation\Il2CppDumper.LICENSE.txt"
-    $zip = [IO.Compression.ZipFile]::Open("$stage.zip", 'Create')
+    Copy-Item -LiteralPath "$build\bin\x64\Release\SCPSL.exe", "$native\SCPSL.FastResources.exe" -Destination $stage
+    $zip = [IO.Compression.ZipFile]::Open($package, 'Create')
     try {
-        $files = Get-ChildItem -File -Path "$stage\SCPSL.*", "$runtime\net6\*", "$runtime\Documentation\*",
+        $files = Get-ChildItem -File -Path "$stage\SCPSL.exe", "$stage\SCPSL.FastResources.exe",
+            "$runtime\net6\*", "$runtime\Documentation\*",
             "$runtime\Dependencies\CompatibilityLayers\Northwood_SCPSL_Il2Cpp.*",
             "$runtime\Dependencies\SupportModules\Il2Cpp.*", "$runtime\Dependencies\Il2CppAssemblyGenerator\*"
         foreach ($file in $files) {
@@ -60,11 +88,11 @@ try {
     finally { $zip.Dispose() }
 
     # Verify the archive itself before replacing the last successful package.
-    $archive = [IO.Compression.ZipFile]::OpenRead("$stage.zip")
+    $archive = [IO.Compression.ZipFile]::OpenRead($package)
     try {
         $generator = 'MelonLoader/Dependencies/Il2CppAssemblyGenerator/Il2CppAssemblyGenerator'
         $required = @(
-            'SCPSL.exe', 'SCPSL.Modding.Core.dll', 'SCPSL.Modding.Patch.dll', 'SCPSL.FastResources.exe'
+            'SCPSL.exe', 'SCPSL.FastResources.exe'
             'MelonLoader/net6/MelonLoader.Bootstrap.dll', 'MelonLoader/net6/MelonLoader.dll'
             'MelonLoader/net6/MelonLoader.NativeHost.dll', 'MelonLoader/net6/MelonLoader.runtimeconfig.json'
             'MelonLoader/net6/Il2CppInterop.Runtime.dll', 'MelonLoader/net6/MonoMod.RuntimeDetour.dll'
@@ -72,14 +100,18 @@ try {
             'MelonLoader/Dependencies/SupportModules/Il2Cpp.dll'
             "$generator.dll", "$generator.exe", "$generator.runtimeconfig.json", "$generator.deps.json"
             'MelonLoader/Documentation/LICENSE.md', 'MelonLoader/Documentation/NOTICE.txt'
-            'MelonLoader/Documentation/ModPatch.LICENSE.txt', 'MelonLoader/Documentation/Il2CppDumper.LICENSE.txt'
         )
         foreach ($path in $required) {
             if (!$archive.GetEntry($path).Length) { throw "Missing or empty ZIP entry: $path" }
         }
     }
     finally { $archive.Dispose() }
-    [IO.File]::Move("$stage.zip", $output, $true)
-    Get-FileHash -LiteralPath $output | Format-List Path, Hash
+    [IO.File]::Move($package, $output, $true)
+    $digest = Get-FileHash -LiteralPath $output -Algorithm SHA256
+    "$($digest.Hash)  $([IO.Path]::GetFileName($output))" | Set-Content -LiteralPath "$output.sha256" -Encoding ascii
+    $digest | Format-List Path, Hash
 }
-finally { Pop-Location }
+finally {
+    Pop-Location
+    if ($stage.Parent.FullName -eq "$build\package") { Remove-Item -LiteralPath $stage.FullName -Recurse -Force }
+}

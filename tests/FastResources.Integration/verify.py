@@ -1,10 +1,9 @@
-"""python verify.py <SCPSL.FastResources.exe> <original game directory> [SCPSL.Modding.Patch.dll]
+"""python verify.py <SCPSL.FastResources.exe> [original game directory]
 
-Only test fixtures under build are changed. The optional native export exercises
-the actual pre-Unity refresh path without launching a game on synthetic assets.
+Use synthetic audio by default. If supplied, original assets are only read and
+copied. All writes take place inside an isolated fixture under build.
 """
 from pathlib import Path
-import ctypes
 import hashlib
 import json
 import shutil
@@ -66,7 +65,7 @@ def fixture(records, revision, padding=16):
                      for (_, row), p in zip(rows, positions)]
 
 
-def verify(exe, game, root, library):
+def verify(exe, game, root):
     root.mkdir()
     (root / "SCPSL_Data").mkdir()
     for rel in (ASSET, MEDIA):
@@ -88,12 +87,22 @@ def verify(exe, game, root, library):
             assert identity(asset) == before
         assert list(asset.parent.glob("*.tmp")) == [sentinel] and sentinel.read_bytes() == b"keep"
         print("PASS", command, output.strip().splitlines()[-1], flush=True)
+        return p.stdout
+
+    def refresh(enabled=True, wind=False, unchanged=True):
+        result = json.loads(run("refresh", unchanged=unchanged))
+        assert set(result) == {"enabled", "preloadWind"}
+        assert result["enabled"] is enabled and result["preloadWind"] is wind, result
+        assert not lock.exists()
 
     original, media_before = digest(asset), identity(media)
+    refresh(enabled=False)
+    assert not state.exists()
     run("default", message="Automatic updates off")
     run("wrong", 2, "Usage")
     lock.write_bytes(b"in use")
     run("apply", 1)
+    assert not run("refresh", 1)
     assert lock.read_bytes() == b"in use"
     lock.unlink()
     with asset.open("rb"):
@@ -149,37 +158,20 @@ def verify(exe, game, root, library):
         (83, audio("Ambient7")), (83, audio("Renamed"))], 42, 8192)
     asset.write_bytes(patch)
     media.write_bytes(b"media-02")
-    if library:
-        for rel in ("UnityPlayer.dll", "GameAssembly.dll", "SCPSL_Data/il2cpp_data/Metadata/global-metadata.dat"):
-            (root / rel).parent.mkdir(exist_ok=True, parents=True)
-            shutil.copyfile(game / rel, root / rel)
-        prepare = ctypes.CDLL(str(library)).SCPSL_Modding_PrepareGameV1
-        prepare.argtypes = ctypes.c_wchar_p, ctypes.c_wchar_p, ctypes.c_uint32
-        prepare.restype = ctypes.c_int
-
-        def refresh():
-            error = ctypes.create_unicode_buffer(2048)
-            assert prepare(str(root), error, len(error)) == 0, error.value
-            wind = ctypes.create_unicode_buffer(8)
-            ctypes.windll.kernel32.GetEnvironmentVariableW("SCPSL_PRELOAD_WIND", wind, len(wind))
-            return wind.value
-        refresh()
-        before = identity(asset), identity(state)
-        refresh()
-        assert (identity(asset), identity(state)) == before
-        print("PASS native refresh after update and no writes on subsequent launch")
-    else:
-        run("apply", message="applied 2 ", unchanged=False)
+    refresh(unchanged=False)
+    before = identity(asset), identity(state)
+    refresh()
+    assert (identity(asset), identity(state)) == before
+    print("PASS refresh after update and no writes on subsequent launch")
     wanted = bytearray(patch)
     wanted[moved[0]] = wanted[moved[2]] = 1
     assert asset.read_bytes() == wanted
     assert set(json.loads(state.read_text())["Changed"]) == {"FireHeavy", "Ambient7"}
     run("restore", message="Restored 2", unchanged=False)
     assert asset.read_bytes() == patch and not state.exists()
-    if library:
-        refresh()
-        assert asset.read_bytes() == patch and not state.exists()
-        print("PASS restore disables automatic changes")
+    refresh(enabled=False)
+    assert asset.read_bytes() == patch and not state.exists()
+    print("PASS restore disables automatic changes")
 
     # An existing opt-in is independently upgraded when a compatible facility
     # file appears. Keep the previous startup undo bytes and existing game flags.
@@ -206,18 +198,14 @@ def verify(exe, game, root, library):
         expected[positions[index]] = 1
     run("status", message="sharedassets2.assets: 4/12")
     assert facility.read_bytes() == initial and json.loads(state.read_text()) == old
-    if library:
-        assert refresh() == "1"
-    else:
-        run("apply", message="applied 3 ")
+    refresh(wind=True)
     assert asset.read_bytes() == wanted and facility.read_bytes() == expected
     record = json.loads(state.read_text())
     assert record["Version"] == 2 and all(record[k] == old[k] for k in ("Original", "Prepared", "Changed"))
     assert set(record["Facility"]["Changed"]) == {"Int Wind", "EXT Wind", "Doctor Lab"}
     before = identity(facility), identity(state)
     run("apply", message="Already optimized")
-    if library:
-        refresh()
+    refresh(wind=True)
     assert (identity(facility), identity(state)) == before
     print("PASS existing receipt upgraded, duplicate names and imported flags preserved")
 
@@ -227,17 +215,11 @@ def verify(exe, game, root, library):
     facility.write_bytes(new)
     expected = bytearray(new)
     expected[moved[0]] = expected[moved[1]] = 1
-    if library:
-        assert not refresh()  # only one verified wind loop remains
-    else:
-        run("apply", message="applied 2 ")
+    refresh(wind=False)  # only one verified wind loop remains
     assert asset.read_bytes() == wanted and facility.read_bytes() == expected
     assert all(json.loads(state.read_text())[k] == old[k] for k in ("Original", "Prepared", "Changed"))
     asset.write_bytes(first)
-    if library:
-        refresh()
-    else:
-        run("apply", message="applied 3 ", unchanged=False)
+    refresh(unchanged=False)
     assert len(json.loads(state.read_text())["Changed"]) == 3 and facility.read_bytes() == expected
     assert json.loads(state.read_text())["Facility"]["Prepared"] == digest(facility)
     run("restore", unchanged=False)
@@ -262,22 +244,20 @@ def verify(exe, game, root, library):
         run("restore", 1, "Invalid FastResources receipt")
         assert facility.read_bytes() == expected
     state.write_text(json.dumps(valid))
-    if library:
-        facility.write_bytes(new[:-1])
-        asset.write_bytes(patch)
-        assert not refresh()
-        assert asset.read_bytes() == wanted and facility.read_bytes() == new[:-1]
-        facility.write_bytes(expected)
-        print("PASS damaged facility file isolated on automatic refresh")
+    facility.write_bytes(new[:-1])
+    asset.write_bytes(patch)
+    refresh(unchanged=False)
+    assert asset.read_bytes() == wanted and facility.read_bytes() == new[:-1]
+    facility.write_bytes(expected)
+    print("PASS damaged facility file isolated on automatic refresh")
     asset.write_bytes(patch)  # interrupted restore after the startup file
     edited = bytearray(expected)
     edited[-1] ^= 1
     facility.write_bytes(edited)
     run("restore", 1, "Assets changed")
     assert facility.read_bytes() == edited and not json.loads(state.read_text())["Enabled"]
-    if library:
-        assert not refresh()
-        assert asset.read_bytes() == patch and facility.read_bytes() == edited
+    refresh(enabled=False)
+    assert asset.read_bytes() == patch and facility.read_bytes() == edited
     facility.write_bytes(expected)
     run("restore", message="Restored 2")
     assert facility.read_bytes() == new and not state.exists()
@@ -308,10 +288,7 @@ def verify(exe, game, root, library):
         asset.write_bytes(wanted)
         state.write_text(json.dumps(dict(old, Version=2, Facility=dict(
             Original=original_hash, Prepared=prepared_hash, Changed=["Doctor Lab"]))))
-        if library:
-            assert not refresh()
-        else:
-            run("apply", message="applied 2 ")
+        refresh()
         upgraded = json.loads(state.read_text())
         assert upgraded["Version"] == 3 and upgraded["Loader"]["Changed"] == ["Ambient6"]
         assert set(upgraded["Facility"]["Changed"]) == {"Doctor Lab", "Diesel"}
@@ -356,26 +333,30 @@ def verify(exe, game, root, library):
     run("apply", 1, "Invalid AudioClip stream")
     media.write_bytes(b"media-03")
     run("apply", unchanged=False)
-    if library:
-        asset.write_bytes(bad)
-        refresh()
-        assert asset.read_bytes() == bad
-        print("PASS unsupported format left alone without blocking native preparation")
+    asset.write_bytes(bad)
+    refresh()
+    assert asset.read_bytes() == bad
+    print("PASS unsupported format left alone during refresh")
     state.write_text("{")
     run("apply", 1)
-    if library:
-        asset.write_bytes(patch)
-        refresh()
-        assert asset.read_bytes() == patch
-        print("PASS malformed receipt left alone without blocking native preparation")
+    asset.write_bytes(patch)
+    assert not run("refresh", 1)
+    assert asset.read_bytes() == patch and state.read_text() == "{"
+    print("PASS malformed receipt leaves files intact and emits no launch flags")
 
 
 if __name__ == "__main__":
-    if not __debug__ or len(sys.argv) not in (3, 4):
+    if not __debug__ or len(sys.argv) not in (2, 3):
         raise SystemExit(__doc__)
     build = ROOT / "build"
     build.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="FastResources-", dir=build) as temp:
         assert Path(temp).resolve().parent == build.resolve()
-        verify(Path(sys.argv[1]).resolve(), Path(sys.argv[2]).resolve(), Path(temp) / "test game",
-               Path(sys.argv[3]).resolve() if len(sys.argv) > 3 else None)
+        if len(sys.argv) == 3:
+            original = Path(sys.argv[2]).resolve()
+        else:
+            original = Path(temp) / "original"
+            (original / ASSET).parent.mkdir(parents=True)
+            (original / ASSET).write_bytes(fixture([(83, audio("WindUpHeavy"))], 1)[0])
+            (original / MEDIA).write_bytes(b"media-00")
+        verify(Path(sys.argv[1]).resolve(), original, Path(temp) / "test game")

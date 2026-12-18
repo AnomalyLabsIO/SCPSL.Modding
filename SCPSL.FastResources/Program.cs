@@ -9,17 +9,17 @@ internal static class Program
     private static int Main(string[] args)
     {
         string action = args.Length == 0 ? "status" : args[0];
-        if (args.Length > 2 || action is not ("status" or "apply" or "restore"))
+        if (args.Length > 2 || action is not ("status" or "apply" or "restore" or "refresh"))
         {
-            Console.Error.WriteLine("Usage: SCPSL.FastResources.exe [status|apply|restore] [game-directory]");
-            Console.Error.WriteLine("Default is status next to the tool. Apply enables automatic refresh with the updated player.");
+            Console.Error.WriteLine("Usage: SCPSL.FastResources.exe [status|apply|refresh|restore] [game-directory]");
+            Console.Error.WriteLine("Apply opts in. Refresh checks opted-in assets before launch and writes JSON to stdout.");
             return action is "--help" or "-h" ? 0 : 2;
         }
 
         try
         {
             string root = Path.GetFullPath(args.Length == 2 ? args[1] : AppContext.BaseDirectory);
-            Console.WriteLine(Path.Combine(root, "SCPSL_Data", "resources.assets"));
+            if (action != "refresh") Console.WriteLine(Path.Combine(root, "SCPSL_Data", "resources.assets"));
             using var gate = action == "status" ? null : LockOffline(root);
             Console.WriteLine(AudioSettings.Run(root, action));
             return 0;

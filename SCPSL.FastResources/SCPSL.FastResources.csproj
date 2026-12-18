@@ -9,7 +9,6 @@
     <OptimizationPreference>Size</OptimizationPreference>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="..\SCPSL.Modding.Patch\PreparedDataFile.cs" Link="PreparedDataFile.cs" />
     <EmbeddedResource Include="Clips.txt" LogicalName="SCPSL.FastResources.Clips.txt" />
   </ItemGroup>
 </Project>

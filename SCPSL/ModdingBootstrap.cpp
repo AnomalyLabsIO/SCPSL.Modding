@@ -1,5 +1,6 @@
 #include "PrecompiledHeader.h"
 #include "ModdingBootstrap.h"
+#include "PatchReceipt.h"
 
 #include <cstdint>
 #include <cstring>
@@ -13,7 +14,7 @@
 extern "C"
 {
     __declspec(dllexport) UINT D3D12SDKVersion = 0;
-    __declspec(dllexport) extern const char* D3D12SDKPath = u8".\\D3D12\\";
+    __declspec(dllexport) extern const char* D3D12SDKPath = ".\\D3D12\\";
 }
 
 namespace
@@ -54,9 +55,8 @@ namespace
             std::to_wstring(error) + L").\n" + path);
     }
 
-    // The NativeAOT libraries own callbacks for the lifetime of the process.
-    template<class Entry>
-    HMODULE LoadEntry(const std::wstring& path, const char* name, Entry& entry)
+    // The bootstrap owns callbacks for the lifetime of the process.
+    HMODULE LoadBootstrap(const std::wstring& path, BootstrapInitialize& entry)
     {
         const HMODULE module = LoadLibraryExW(path.c_str(), nullptr,
             LOAD_LIBRARY_SEARCH_DLL_LOAD_DIR | LOAD_LIBRARY_SEARCH_APPLICATION_DIR | LOAD_LIBRARY_SEARCH_SYSTEM32);
@@ -65,10 +65,10 @@ namespace
             ReportWindowsFailure(L"LoadLibraryExW", path.c_str(), GetLastError());
             return nullptr;
         }
-        const FARPROC symbol = GetProcAddress(module, name);
+        const FARPROC symbol = GetProcAddress(module, "MelonLoader_Initialize");
         if (!symbol)
         {
-            ReportFailure(path + L" does not export " + std::wstring(name, name + std::strlen(name)) + L".");
+            ReportFailure(path + L" does not export MelonLoader_Initialize.");
             return nullptr;
         }
         static_assert(sizeof(entry) == sizeof(symbol), "Windows function pointers must match");
@@ -98,16 +98,15 @@ bool InitializeModding()
     // Direct3D reads the executable's exports on first device creation.
     D3D12SDKVersion = BundledSdkVersion(path + L"D3D12\\D3D12Core.dll");
 
-#ifdef _M_X64
-    using PrepareGame = int (__cdecl*)(const wchar_t*, wchar_t*, std::uint32_t);
-    using InitializeCore = int (__cdecl*)(PrepareGame);
-    InitializeCore initializeCore = nullptr;
-    PrepareGame prepareGame = nullptr;
-    if (!LoadEntry(path + L"SCPSL.Modding.Core.dll", "SCPSL_Modding_Initialize", initializeCore) ||
-        !LoadEntry(path + L"SCPSL.Modding.Patch.dll", "SCPSL_Modding_PrepareGameV1", prepareGame) ||
-        initializeCore(prepareGame) != 0)
-        return false;
-#endif
+    const auto receipt = ReadPatchReceipt(path + L"GameAssembly.dll");
+    if (!receipt)
+        return ReportFailure(L"GameAssembly.dll is missing a valid SCPSL_MODPATCH record.\n\n"
+            L"Please run SCPSL-ModLaunch to patch the game before playing.");
+
+    // The installed metadata and bundle version may differ from the parser inputs.
+    if (!SetEnvironmentVariableW(L"SCPSL_GAME_VERSION", receipt->gameVersion.c_str()) ||
+        !SetEnvironmentVariableW(L"SCPSL_METADATA_VERSION", std::to_wstring(receipt->metadataVersion).c_str()))
+        return ReportWindowsFailure(L"SetEnvironmentVariableW", L"ModPatch game versions", GetLastError());
 
     path += L"MelonLoader";
 
@@ -128,7 +127,7 @@ bool InitializeModding()
 
     path += L"\\net6\\MelonLoader.Bootstrap.dll";
     BootstrapInitialize initialize = nullptr;
-    const HMODULE bootstrap = LoadEntry(path, "MelonLoader_Initialize", initialize);
+    const HMODULE bootstrap = LoadBootstrap(path, initialize);
     if (!bootstrap)
         return false;
 

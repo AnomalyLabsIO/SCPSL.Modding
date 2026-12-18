@@ -11,13 +11,7 @@ Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "UnityData", "SCPSL\UnityDat
 EndProject
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "UnityPlayerStub", "UnityPlayerStub\UnityPlayerStub.vcxproj", "{9B743A06-56DC-42C2-99B1-B11DE6C02BBD}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SCPSL.Modding.Core", "SCPSL.Modding.Core\SCPSL.Modding.Core.csproj", "{27EF6ACF-91C6-4026-9FBE-693D5FB83456}"
-EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SCPSL.Modding.Patch", "SCPSL.Modding.Patch\SCPSL.Modding.Patch.csproj", "{B929C1F5-0925-47FF-8330-64456EFFBA39}"
-EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SCPSL.FastResources", "SCPSL.FastResources\SCPSL.FastResources.csproj", "{91758470-97D3-48CC-9D9C-58367A30D292}"
-EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SCPSL.Modding.Patch.Il2CppDumper", "SCPSL.Modding.Patch\ModPatch\Il2CppDumper.Source\SCPSL.Modding.Patch.Il2CppDumper.csproj", "{6D2C5552-34D0-4D1E-9D39-16BC1E8678BE}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -33,22 +27,10 @@ Global
 		{9B743A06-56DC-42C2-99B1-B11DE6C02BBD}.Debug|x64.Build.0 = Debug|x64
 		{9B743A06-56DC-42C2-99B1-B11DE6C02BBD}.Release|x64.ActiveCfg = Release|x64
 		{9B743A06-56DC-42C2-99B1-B11DE6C02BBD}.Release|x64.Build.0 = Release|x64
-		{27EF6ACF-91C6-4026-9FBE-693D5FB83456}.Debug|x64.ActiveCfg = Debug|Any CPU
-		{27EF6ACF-91C6-4026-9FBE-693D5FB83456}.Debug|x64.Build.0 = Debug|Any CPU
-		{27EF6ACF-91C6-4026-9FBE-693D5FB83456}.Release|x64.ActiveCfg = Release|Any CPU
-		{27EF6ACF-91C6-4026-9FBE-693D5FB83456}.Release|x64.Build.0 = Release|Any CPU
-		{B929C1F5-0925-47FF-8330-64456EFFBA39}.Debug|x64.ActiveCfg = Debug|Any CPU
-		{B929C1F5-0925-47FF-8330-64456EFFBA39}.Debug|x64.Build.0 = Debug|Any CPU
-		{B929C1F5-0925-47FF-8330-64456EFFBA39}.Release|x64.ActiveCfg = Release|Any CPU
-		{B929C1F5-0925-47FF-8330-64456EFFBA39}.Release|x64.Build.0 = Release|Any CPU
 		{91758470-97D3-48CC-9D9C-58367A30D292}.Debug|x64.ActiveCfg = Debug|Any CPU
 		{91758470-97D3-48CC-9D9C-58367A30D292}.Debug|x64.Build.0 = Debug|Any CPU
 		{91758470-97D3-48CC-9D9C-58367A30D292}.Release|x64.ActiveCfg = Release|Any CPU
 		{91758470-97D3-48CC-9D9C-58367A30D292}.Release|x64.Build.0 = Release|Any CPU
-		{6D2C5552-34D0-4D1E-9D39-16BC1E8678BE}.Debug|x64.ActiveCfg = Debug|Any CPU
-		{6D2C5552-34D0-4D1E-9D39-16BC1E8678BE}.Debug|x64.Build.0 = Debug|Any CPU
-		{6D2C5552-34D0-4D1E-9D39-16BC1E8678BE}.Release|x64.ActiveCfg = Release|Any CPU
-		{6D2C5552-34D0-4D1E-9D39-16BC1E8678BE}.Release|x64.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
