@@ -12,6 +12,10 @@ jobs:
   package:
     runs-on: windows-2025
     timeout-minutes: 30
+    outputs:
+      loader_commit: ${{ steps.build.outputs.loader_commit }}
+      full_sha256: ${{ steps.full.outputs.artifact-digest }}
+      minimal_sha256: ${{ steps.minimal.outputs.artifact-digest }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -21,7 +25,8 @@ jobs:
         with:
           dotnet-version: '10.0.x'
 
-      - name: Download standalone MelonLoader and package win-x64
+      - name: Download standalone MelonLoader and build Full and Minimal
+        id: build
         shell: pwsh
         run: ./package.ps1
 
@@ -31,14 +36,54 @@ jobs:
       - name: Check FastResources on synthetic assets
         run: python -B tests/FastResources.Integration/verify.py build/publish/FastResources/SCPSL.FastResources.exe
 
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+      # Raw artifact uploads use the filename as the display name.
+      - name: Label the ModLaunch package as Full in Actions
+        shell: pwsh
+        run: Rename-Item -LiteralPath build/SCPSL.Modding.win-x64.zip -NewName SCPSL.Modding.Full.win-x64.zip
+
+      - name: Upload Full
+        id: full
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          path: build/SCPSL.Modding.win-x64.zip
+          path: build/SCPSL.Modding.Full.win-x64.zip
           archive: false
           if-no-files-found: error
 
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+      - name: Upload Minimal
+        id: minimal
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          path: build/SCPSL.Modding.win-x64.zip.sha256
+          path: build/SCPSL.Modding.Minimal.win-x64.zip
           archive: false
           if-no-files-found: error
+
+  publish:
+    needs: package
+    if: >-
+      github.repository == 'AnomalyLabsIO/SCPSL.Modding' && github.ref == 'refs/heads/main' &&
+      (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    concurrency:
+      group: snapshot-latest
+      cancel-in-progress: false
+      queue: max
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          pattern: SCPSL.Modding.*.win-x64.zip
+          path: build
+          merge-multiple: true
+          skip-decompress: true
+      - name: Update snapshot-latest prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LOADER_COMMIT: ${{ needs.package.outputs.loader_commit }}
+          FULL_SHA256: ${{ needs.package.outputs.full_sha256 }}
+          MINIMAL_SHA256: ${{ needs.package.outputs.minimal_sha256 }}
+        run: python3 .github/scripts/publish-snapshot.py

@@ -1,6 +1,6 @@
 #requires -Version 7.0
 <#
-Build the Windows x64 modding ZIP with Visual Studio C++ tools and the .NET 10 SDK.
+Build the Full and Minimal Windows x64 ZIPs with Visual Studio C++ tools and the .NET 10 SDK.
 ModLaunch stages the player for ModPatch and installs the bundled runtime.
 The player requires a patched GameAssembly.dll. FastResources refresh is
 opt-in and runs separately before launch.
@@ -47,18 +47,51 @@ function Expand-MelonLoader([string]$bundle, [string]$destination) {
     $archive = [IO.Compression.ZipFile]::OpenRead($bundle)
     try {
         Write-Host "MelonLoader SHA-256 $hash"
-        if ($archive.Comment -match '^[0-9a-f]{40}$') { Write-Host "MelonLoader commit $($archive.Comment)" }
+        if ($archive.Comment -match '^[0-9a-f]{40}$') {
+            Write-Host "MelonLoader commit $($archive.Comment)"
+            if ($env:GITHUB_OUTPUT) { "loader_commit=$($archive.Comment)" >> $env:GITHUB_OUTPUT }
+        }
         [IO.Compression.ZipFileExtensions]::ExtractToDirectory($archive, $destination)
     }
     finally { $archive.Dispose() }
+}
+
+function New-PlayerPackage([string]$name, [IO.FileInfo[]]$files, [string[]]$required) {
+    $package = "$stage\$name"
+    $zip = [IO.Compression.ZipFile]::Open($package, 'Create')
+    try {
+        if ($env:GITHUB_ACTIONS -eq 'true') {
+            if ($env:GITHUB_SHA -cnotmatch '^[0-9a-f]{40}$') { throw 'Expected a full GitHub commit SHA.' }
+            $zip.Comment = $env:GITHUB_SHA
+        }
+        foreach ($file in $files) {
+            if ($file.Extension -in '.pdb', '.mdb') { continue }
+            $entry = [IO.Path]::GetRelativePath($stage.FullName, $file.FullName).Replace('\', '/')
+            [void][IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, $file.FullName, $entry,
+                [IO.Compression.CompressionLevel]::SmallestSize)
+        }
+    }
+    finally { $zip.Dispose() }
+
+    $archive = [IO.Compression.ZipFile]::OpenRead($package)
+    try {
+        foreach ($path in $required) {
+            if (!$archive.GetEntry($path).Length) { throw "Missing or empty ZIP entry in ${name}: $path" }
+        }
+    }
+    finally { $archive.Dispose() }
+    $hash = (Get-FileHash -LiteralPath $package -Algorithm SHA256).Hash
+    "$hash  $name" | Set-Content -LiteralPath "$package.sha256" -Encoding ascii
+    Write-Host "$hash  $name"
 }
 
 $build = "$PSScriptRoot\build"
 $stage = New-Item -ItemType Directory -Path "$build\package\$([guid]::NewGuid().ToString('N'))"
 Push-Location -LiteralPath $PSScriptRoot
 try {
-    $output = "$build\SCPSL.Modding.win-x64.zip"
-    $package = "$stage\SCPSL.Modding.win-x64.zip"
+    # ModLaunch resolves the Full package and its checksum by this exact name.
+    $full = 'SCPSL.Modding.win-x64.zip'
+    $minimal = 'SCPSL.Modding.Minimal.win-x64.zip'
     $runtime = "$stage\MelonLoader"
     $native = "$build\publish\FastResources"
     Expand-MelonLoader $MelonLoaderBundle $stage.FullName
@@ -71,45 +104,27 @@ try {
     Invoke-BuildStep dotnet @('publish', 'SCPSL.FastResources\SCPSL.FastResources.csproj',
         '-c', 'Release', '-r', 'win-x64', '-o', $native, '--nologo')
 
-    Copy-Item -LiteralPath "$build\bin\x64\Release\SCPSL.exe", "$native\SCPSL.FastResources.exe" -Destination $stage
-    $zip = [IO.Compression.ZipFile]::Open($package, 'Create')
-    try {
-        $files = Get-ChildItem -File -Path "$stage\SCPSL.exe", "$stage\SCPSL.FastResources.exe",
-            "$runtime\net6\*", "$runtime\Documentation\*",
-            "$runtime\Dependencies\CompatibilityLayers\Northwood_SCPSL_Il2Cpp.*",
-            "$runtime\Dependencies\SupportModules\Il2Cpp.*", "$runtime\Dependencies\Il2CppAssemblyGenerator\*"
-        foreach ($file in $files) {
-            if ($file.Extension -in '.pdb', '.mdb') { continue }
-            $entry = [IO.Path]::GetRelativePath($stage, $file.FullName).Replace('\', '/')
-            [void][IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, $file.FullName, $entry,
-                [IO.Compression.CompressionLevel]::SmallestSize)
-        }
-    }
-    finally { $zip.Dispose() }
+    $executables = Copy-Item -LiteralPath "$build\bin\x64\Release\SCPSL.exe", "$native\SCPSL.FastResources.exe" -Destination $stage -PassThru
+    $loader = Get-ChildItem -File -Path "$runtime\net6\*", "$runtime\Documentation\*",
+        "$runtime\Dependencies\CompatibilityLayers\Northwood_SCPSL_Il2Cpp.*",
+        "$runtime\Dependencies\SupportModules\Il2Cpp.*", "$runtime\Dependencies\Il2CppAssemblyGenerator\*"
+    $generator = 'MelonLoader/Dependencies/Il2CppAssemblyGenerator/Il2CppAssemblyGenerator'
+    $requiredLoader = @(
+        'MelonLoader/net6/MelonLoader.Bootstrap.dll', 'MelonLoader/net6/MelonLoader.dll'
+        'MelonLoader/net6/MelonLoader.NativeHost.dll', 'MelonLoader/net6/MelonLoader.runtimeconfig.json'
+        'MelonLoader/net6/Il2CppInterop.Runtime.dll', 'MelonLoader/net6/MonoMod.RuntimeDetour.dll'
+        'MelonLoader/Dependencies/CompatibilityLayers/Northwood_SCPSL_Il2Cpp.dll'
+        'MelonLoader/Dependencies/SupportModules/Il2Cpp.dll'
+        "$generator.dll", "$generator.exe", "$generator.runtimeconfig.json", "$generator.deps.json"
+        'MelonLoader/Documentation/LICENSE.md', 'MelonLoader/Documentation/NOTICE.txt'
+    )
+    New-PlayerPackage $minimal $executables $executables.Name
+    New-PlayerPackage $full ($executables + $loader) ($executables.Name + $requiredLoader)
 
-    # Verify the archive itself before replacing the last successful package.
-    $archive = [IO.Compression.ZipFile]::OpenRead($package)
-    try {
-        $generator = 'MelonLoader/Dependencies/Il2CppAssemblyGenerator/Il2CppAssemblyGenerator'
-        $required = @(
-            'SCPSL.exe', 'SCPSL.FastResources.exe'
-            'MelonLoader/net6/MelonLoader.Bootstrap.dll', 'MelonLoader/net6/MelonLoader.dll'
-            'MelonLoader/net6/MelonLoader.NativeHost.dll', 'MelonLoader/net6/MelonLoader.runtimeconfig.json'
-            'MelonLoader/net6/Il2CppInterop.Runtime.dll', 'MelonLoader/net6/MonoMod.RuntimeDetour.dll'
-            'MelonLoader/Dependencies/CompatibilityLayers/Northwood_SCPSL_Il2Cpp.dll'
-            'MelonLoader/Dependencies/SupportModules/Il2Cpp.dll'
-            "$generator.dll", "$generator.exe", "$generator.runtimeconfig.json", "$generator.deps.json"
-            'MelonLoader/Documentation/LICENSE.md', 'MelonLoader/Documentation/NOTICE.txt'
-        )
-        foreach ($path in $required) {
-            if (!$archive.GetEntry($path).Length) { throw "Missing or empty ZIP entry: $path" }
-        }
+    # Verify both variants before replacing either previous build.
+    foreach ($file in $full, "$full.sha256", $minimal, "$minimal.sha256") {
+        [IO.File]::Move("$stage\$file", "$build\$file", $true)
     }
-    finally { $archive.Dispose() }
-    [IO.File]::Move($package, $output, $true)
-    $digest = Get-FileHash -LiteralPath $output -Algorithm SHA256
-    "$($digest.Hash)  $([IO.Path]::GetFileName($output))" | Set-Content -LiteralPath "$output.sha256" -Encoding ascii
-    $digest | Format-List Path, Hash
 }
 finally {
     Pop-Location

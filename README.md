@@ -1,10 +1,16 @@
 # SCPSL.Modding
 
-This repository builds the Windows x64 player `SCPSL.exe` and the optional
-`SCPSL.FastResources.exe` tool. It packages both with the required runtime files
-from the [MelonLoader Standalone prerelease](https://github.com/AnomalyLabsIO/MelonLoader/releases/tag/standalone-latest).
-The game supplies `UnityPlayer.dll` and the game data. You can build and run
-the offline checks without Unity or a game installation.
+The [rolling snapshot](https://github.com/AnomalyLabsIO/SCPSL.Modding/releases/tag/snapshot-latest)
+offers two Windows x64 packages. Both require a game prepared by ModPatch.
+
+| Package | Release and local filename | Contents |
+| --- | --- | --- |
+| Full | `SCPSL.Modding.win-x64.zip` | `SCPSL.exe`, `SCPSL.FastResources.exe` and the `MelonLoader/` runtime for SCP:SL |
+| Minimal | `SCPSL.Modding.Minimal.win-x64.zip` | Only `SCPSL.exe` and `SCPSL.FastResources.exe` |
+
+Both ZIPs contain identical executables. The game supplies `UnityPlayer.dll`
+and the game data. You can build and run the offline checks without Unity or
+a game installation.
 
 ## Startup
 
@@ -14,14 +20,15 @@ starting MelonLoader it reads the neutral `SCPSL_MODPATCH` resource from
 edit alone, produces a prompt to patch the game and stops startup.
 
 The player sets `SCPSL_GAME_VERSION` and `SCPSL_METADATA_VERSION` in its own
-process, calls `MelonLoader/net6/MelonLoader.Bootstrap.dll` directly and then
-enters Unity. MelonLoader can download its generator packages and build interop
-assemblies on first startup. Its SCP:SL compatibility layer handles loading
-screen optimizations. The player never installs patches or refreshes assets.
+process. If `MelonLoader/` is absent, it starts Unity directly without mods.
+Extracting Minimal over Full leaves any existing loader in place.
 
-The launcher should verify the entire loader package before starting the
-game. As before, a missing `MelonLoader/` directory permits a patched copy to
-start without mods. An incomplete directory produces a bootstrap error.
+When `MelonLoader/` is present, the player calls
+`MelonLoader/net6/MelonLoader.Bootstrap.dll` before entering Unity. A missing
+bootstrap produces an error. MelonLoader can download generator packages and
+build interop assemblies on first startup. Its SCP:SL compatibility layer
+handles loading screen optimizations. The player never installs patches or
+refreshes assets.
 
 The companion launcher changes are described in the
 [ModLaunch handoff](handoffs/SCPSL-ModLaunch.md). The
@@ -42,11 +49,12 @@ cd SCPSL.Modding
 ```
 
 The script downloads `MelonLoader.win-x64.zip` and its `.sha256` checksum from
-`standalone-latest`, verifies the checksum and logs the loader commit and digest.
+[`standalone-latest`](https://github.com/AnomalyLabsIO/MelonLoader/releases/tag/standalone-latest),
+verifies the checksum and logs the loader commit and digest.
 It builds the player against the Unity import stub, publishes FastResources with
 NativeAOT and selects the .NET 6 runtime, documentation, Northwood compatibility
-layer, IL2CPP support module and generator. It verifies the archive before
-replacing `build/SCPSL.Modding.win-x64.zip` and writing its `.sha256` checksum.
+layer, IL2CPP support module and generator for Full. It verifies both ZIPs
+before writing them and their `.sha256` checksums to `build/`.
 
 To test an unpublished loader or reuse a specific build, keep its checksum
 beside the ZIP and pass the path directly. This skips the download.
@@ -64,9 +72,10 @@ bringing them into this repository.
 ## Verification
 
 After packaging, run the offline checks on Windows with Python 3.11 or later.
-The player test uses the packaged executable with a Unity stub and temporary
-PE resources. The FastResources test uses synthetic audio fixtures. Both work
-under `build/`.
+The player test checks both archives, compares the executables and starts the
+extracted Minimal and Full packages with a Unity stub and temporary PE
+resources. The FastResources test uses synthetic audio fixtures. Both work under
+`build/`.
 
 ```powershell
 python -B tests/Player.Integration/verify.py
@@ -79,11 +88,19 @@ generation, the compatibility layer and the modded flag. The optional
 
 ## CI
 
-GitHub Actions runs the same script on Windows for pushes, pull requests and
-manual runs. Each build uses the latest published `Standalone` bundle and checks
-the player and FastResources before uploading the ZIP and checksum. To pick up
-a new loader without changing this repository, run **Build Windows package**
-from the Actions tab after MelonLoader finishes publishing.
+GitHub Actions builds and tests both ZIPs on pushes, pull requests and manual
+runs. The two downloadable Actions artifacts include `Full` and `Minimal` in
+their filenames. Full retains its original filename on releases and local
+builds for ModLaunch compatibility.
+
+Successful pushes and manual runs at the tip of `main` in this repository
+update the `snapshot-latest` tag and prerelease with both ZIPs and their SHA-256
+checksums. The snapshot uses the latest published MelonLoader `Standalone`
+bundle. To refresh it after a loader update, run **Build Windows package** on
+`main`. The release notes identify the source commits.
+
+Only the publish job has write access. The repository must allow the Actions
+token to move `snapshot-latest` and update its prerelease.
 
 ## FastResources
 

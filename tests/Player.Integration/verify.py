@@ -2,6 +2,7 @@
 import ctypes as c
 import hashlib
 import json
+import os
 from pathlib import Path
 import shutil
 import tempfile
@@ -45,11 +46,11 @@ def snapshot(game):
             for path in game.rglob("*") if path.is_file()}
 
 
-def verify(package, game):
+def verify(full, minimal, game):
     player = game / "SCPSL.exe"
     assembly = game / "GameAssembly.dll"
     bootstrap = game / BOOTSTRAP
-    player.write_bytes(package.read("SCPSL.exe"))
+    minimal.extractall(game)
     shutil.copyfile(STUB, game / "UnityPlayer.dll")
     # No valid metadata, patch definitions or preparation libraries are needed.
     data = game / "SCPSL_Data"
@@ -72,8 +73,11 @@ def verify(package, game):
             assert result["exitCode"] == 73 and not result["dialogs"], (label, result)
         print("PASS", label, flush=True)
 
+    shutil.copyfile(STUB, assembly)
+    check("Minimal still requires a prepared game")
     stamp(assembly, receipt())
-    check("patched copy without a loader directory", None)
+    check("Minimal reaches Unity without MelonLoader", None)
+    assert not (game / "MelonLoader").exists()
     assembly.unlink()
     bootstrap.parent.mkdir(parents=True)
     shutil.copyfile(STUB, bootstrap)
@@ -118,7 +122,7 @@ def verify(package, game):
     check("failed bootstrap blocks Unity", "MelonLoader_Initialize returned -1", trace, ["--stub-failure"])
     bootstrap.unlink()
     check("incomplete loader", "MelonLoader.Bootstrap.dll")
-    bootstrap.write_bytes(package.read(BOOTSTRAP))
+    full.extractall(game)
     check("packaged MelonLoader accepts --no-mods", None, args=["--no-mods"])
     before = snapshot(game)
     result = run(player, 15, ["--melonloader.hideconsole", "--melonloader.debug"],
@@ -130,15 +134,29 @@ def verify(package, game):
     print("PASS packaged MelonLoader initializes before Unity with original inputs intact")
 
 
+def checked_package(name):
+    path = BUILD / name
+    checksum = path.with_suffix(".zip.sha256").read_text(encoding="ascii").strip()
+    assert checksum == f"{hashlib.sha256(path.read_bytes()).hexdigest().upper()}  {path.name}"
+    return ZipFile(path)
+
+
 if __name__ == "__main__":
     if not __debug__:
         raise SystemExit("Run without -O so assertions are enabled.")
-    path = BUILD / "SCPSL.Modding.win-x64.zip"
-    checksum = path.with_suffix(".zip.sha256").read_text(encoding="ascii").strip()
-    assert checksum == f"{hashlib.sha256(path.read_bytes()).hexdigest().upper()}  {path.name}"
-    with ZipFile(path) as package:
-        assert package.testzip() is None
-        assert {name for name in package.namelist() if not name.startswith("MelonLoader/")} == {
-            "SCPSL.exe", "SCPSL.FastResources.exe"}
+    with checked_package("SCPSL.Modding.win-x64.zip") as full, \
+            checked_package("SCPSL.Modding.Minimal.win-x64.zip") as minimal:
+        for package in (full, minimal):
+            assert package.testzip() is None
+            assert len(package.namelist()) == len(set(package.namelist()))
+            if os.environ.get("GITHUB_ACTIONS") == "true":
+                assert package.comment.decode() == os.environ["GITHUB_SHA"]
+        executables = {"SCPSL.exe", "SCPSL.FastResources.exe"}
+        assert set(minimal.namelist()) == executables
+        assert {name for name in full.namelist() if not name.startswith("MelonLoader/")} == executables
+        assert BOOTSTRAP in full.namelist()
+        for name in executables:
+            assert minimal.read(name) == full.read(name)
+        print("PASS Full and Minimal checksums, contents and matching executables")
         with tempfile.TemporaryDirectory(prefix="Player – ", dir=BUILD) as temp:
-            verify(package, Path(temp))
+            verify(full, minimal, Path(temp))
