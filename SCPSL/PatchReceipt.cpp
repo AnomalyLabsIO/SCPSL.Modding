@@ -112,7 +112,7 @@ namespace
         }
         if (!configured)
             return {};
-        return PatchIdentity{ version.c_str(), static_cast<int>(metadata) };
+        return PatchIdentity{ static_cast<int>(metadata) };
     }
 }
 

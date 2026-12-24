@@ -5,7 +5,6 @@
 
 struct PatchIdentity
 {
-    std::wstring gameVersion;
     int metadataVersion;
 };
 

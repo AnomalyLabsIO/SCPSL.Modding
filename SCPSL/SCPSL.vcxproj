@@ -232,6 +232,8 @@
   <ItemGroup>
     <ClInclude Include="ModdingBootstrap.h" />
     <ClInclude Include="PatchReceipt.h" />
+    <ClInclude Include="ParserVersion.h" />
+    <ClInclude Include="ConnectorCaller.h" />
     <ClInclude Include="PrecompiledHeader.h" />
     <ClInclude Include="resource.h" />
   </ItemGroup>

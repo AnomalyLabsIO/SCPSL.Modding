@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 import shutil
+import struct
 import tempfile
 from zipfile import ZipFile
 
@@ -46,6 +47,17 @@ def snapshot(game):
             for path in game.rglob("*") if path.is_file()}
 
 
+def metadata_fixture():
+    # A v31 layout with a legacy header version and eight MethodDef tokens.
+    result = bytearray(256 + 8 * 36)
+    struct.pack_into("<II", result, 0, 0xFAB11BAF, 23)
+    for i in range(31):
+        struct.pack_into("<II", result, 8 + 8 * i, 256 if i <= 5 else len(result), 8 * 36 if i == 5 else 0)
+    for i in range(8):
+        struct.pack_into("<I", result, 256 + 36 * i + 24, 0x06000001 + i)
+    return result
+
+
 def verify(full, minimal, game):
     player = game / "SCPSL.exe"
     assembly = game / "GameAssembly.dll"
@@ -62,10 +74,9 @@ def verify(full, minimal, game):
 
     def check(label, expected_popup="SCPSL-ModLaunch", trace="", args=()):
         before = snapshot(game)
-        result = run(player, 12, args, dict(SCPSL_GAME_VERSION="stale", SCPSL_METADATA_VERSION="0",
-                                            SCPSL_PRELOAD_WIND="1"))
+        result = run(player, 12, args, dict(SCPSL_METADATA_VERSION="0", SCPSL_PRELOAD_WIND="1"))
         assert snapshot(game) == before, label
-        assert not result["timedOut"] and result["stdout"].strip() == trace, (label, result)
+        assert not result["timedOut"] and result["stdout"].strip().splitlines() == trace.splitlines(), (label, result)
         if expected_popup:
             assert result["exitCode"] == 1 and len(result["dialogs"]) == 1, (label, result)
             assert expected_popup in str(result["dialogs"][0]["text"]), (label, result)
@@ -75,6 +86,7 @@ def verify(full, minimal, game):
 
     shutil.copyfile(STUB, assembly)
     check("Minimal still requires a prepared game")
+    check("fallback never starts Minimal without a layer", "full ModLaunch package", args=["--skip-patch"])
     stamp(assembly, receipt())
     check("Minimal reaches Unity without MelonLoader", None)
     assert not (game / "MelonLoader").exists()
@@ -86,6 +98,28 @@ def verify(full, minimal, game):
     check("unreadable assembly")
     shutil.copyfile(STUB, assembly)
     check("unstamped assembly", args=["--no-mods"])
+    check("substring is not a fallback request", args=["--skip-patch=false", "prefix --skip-patch"])
+    check("wrong case is not a fallback request", args=["--SKIP-PATCH"])
+    fallback = ["--skip-patch"]
+    layer = game / "MelonLoader/Dependencies/CompatibilityLayers/Northwood_SCPSL_Il2Cpp.dll"
+    layer.parent.mkdir(parents=True)
+    layer.touch()
+    check("empty layer", "full ModLaunch package", args=fallback)
+    layer.write_bytes(b"fixture")
+    check("unknown metadata", "IL2CPP metadata layout", args=fallback)
+    metadata.write_bytes(metadata_fixture())
+    offline = "offline 0\nbootstrap 31 1"
+    check("fallback chooses parser without receipt", None, offline, fallback)
+    check("duplicate fallback requests arm only once", None, offline, fallback * 2)
+    check("bootstrap cannot enforce offline mode", "full ModLaunch package", "offline 0",
+          fallback + ["--stub-reject-offline"])
+    check("disabled bootstrap refuses fallback", "requires MelonLoader", offline, fallback + ["--no-mods"])
+    check("failed bootstrap refuses fallback", "MelonLoader_Initialize returned -1", offline, fallback + ["--stub-failure"])
+    stamp(assembly, receipt(metadataVersion=39))
+    check("explicit fallback ignores old receipt metadata", None, offline, fallback)
+    check("normal start still reads the receipt", None, "bootstrap 39 1")
+    layer.unlink()
+    metadata.write_bytes(b"preserve metadata")
     stamp(assembly, receipt(), "OTHER")
     check("unrelated resource")
     stamp(assembly, receipt(), language=1033)
@@ -111,12 +145,12 @@ def verify(full, minimal, game):
         check(label)
 
     stamp(assembly, receipt(gameVersion="14.2.9", metadataVersion=31, unityVersion="6000.0.43f1"))
-    check("14.2.9 versions reach bootstrap before Unity", None, "bootstrap 14.2.9 31 1")
+    check("14.2.9 metadata version reaches bootstrap before Unity", None, "bootstrap 31 1")
     stamp(assembly, receipt(profile="15.0.0 – fixture", parserMetadataSha256="c" * 64,
                             patches=[dict(method="Fixture", writes=[dict(patchMethodIndex=0),
                                 dict(source="buildTypeOverride", fileOffset=0, beforeHex="00", afterHex="4d")])]))
-    trace = "bootstrap 15.0.0 39 1"
-    check("15.0.0 versions and wind flag", None, trace)
+    trace = "bootstrap 39 1"
+    check("15.0.0 metadata version and wind flag", None, trace)
     check("repeat launch leaves all files untouched", None, trace)
     check("disabled bootstrap reaches Unity", None, trace, ["--no-mods"])
     check("failed bootstrap blocks Unity", "MelonLoader_Initialize returned -1", trace, ["--stub-failure"])

@@ -1,15 +1,20 @@
 #include "PrecompiledHeader.h"
 #include "ModdingBootstrap.h"
 #include "PatchReceipt.h"
+#include "ParserVersion.h"
+#include "ConnectorCaller.h"
 
 #include <cstdint>
 #include <cstring>
+#include <shellapi.h>
 #include <string>
+#include <string_view>
 #include <vector>
 #include <winver.h>
 
 #pragma comment(lib, "user32.lib")
 #pragma comment(lib, "version.lib")
+#pragma comment(lib, "shell32.lib")
 
 extern "C"
 {
@@ -41,6 +46,25 @@ namespace
     using BootstrapInitialize = std::int32_t (__cdecl *)(HMODULE bootstrap, HMODULE unityPlayer);
     constexpr std::int32_t BootstrapReady = 0;
     constexpr std::int32_t BootstrapDisabled = 1;
+
+    bool RuntimeFallbackRequested()
+    {
+        int count = 0;
+        const auto args = CommandLineToArgvW(GetCommandLineW(), &count);
+        bool requested = false;
+        for (int i = 1; args && i < count; ++i)
+            if (std::wstring_view(args[i]) == L"--skip-patch")
+                requested = true;
+        LocalFree(args);
+        return requested;
+    }
+
+    bool IsFile(const std::wstring& path)
+    {
+        WIN32_FILE_ATTRIBUTE_DATA info{};
+        return GetFileAttributesExW(path.c_str(), GetFileExInfoStandard, &info) &&
+            !(info.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) && (info.nFileSizeHigh || info.nFileSizeLow);
+    }
 
     bool ReportFailure(const std::wstring& message)
     {
@@ -98,22 +122,41 @@ bool InitializeModding()
     // Direct3D reads the executable's exports on first device creation.
     D3D12SDKVersion = BundledSdkVersion(path + L"D3D12\\D3D12Core.dll");
 
-    const auto receipt = ReadPatchReceipt(path + L"GameAssembly.dll");
-    if (!receipt)
-        return ReportFailure(L"GameAssembly.dll is missing a valid SCPSL_MODPATCH record.\n\n"
-            L"Please run SCPSL-ModLaunch to patch the game before playing.");
+    const bool fallback = RuntimeFallbackRequested();
+    int metadataVersion;
+    if (fallback)
+    {
+        if (!IsFile(path + L"MelonLoader\\Dependencies\\CompatibilityLayers\\Northwood_SCPSL_Il2Cpp.dll"))
+            return ReportFailure(L"Offline startup requires the SCP:SL compatibility layer.\n\n"
+                L"Please reinstall the full ModLaunch package.");
+        if (!IsFile(path + L"GameAssembly.dll"))
+            return ReportFailure(L"GameAssembly.dll is missing or empty. Verify the game installation.");
+        if (GetModuleHandleW(L"SL-AC.dll"))
+            return ReportFailure(L"Offline startup requires the standalone modded player.");
+        const auto parser = DetectParserVersion(path + L"SCPSL_Data\\il2cpp_data\\Metadata\\global-metadata.dat");
+        if (!parser)
+            return ReportFailure(L"Cannot identify the IL2CPP metadata layout for offline startup.");
+        metadataVersion = *parser;
+    }
+    else
+    {
+        const auto receipt = ReadPatchReceipt(path + L"GameAssembly.dll");
+        if (!receipt)
+            return ReportFailure(L"GameAssembly.dll is missing a valid SCPSL_MODPATCH record.\n\n"
+                L"Please run SCPSL-ModLaunch to patch the game before playing.");
+        metadataVersion = receipt->metadataVersion;
+    }
 
-    // The installed metadata and bundle version may differ from the parser inputs.
-    if (!SetEnvironmentVariableW(L"SCPSL_GAME_VERSION", receipt->gameVersion.c_str()) ||
-        !SetEnvironmentVariableW(L"SCPSL_METADATA_VERSION", std::to_wstring(receipt->metadataVersion).c_str()))
-        return ReportWindowsFailure(L"SetEnvironmentVariableW", L"ModPatch game versions", GetLastError());
+    // Cpp2IL may need a different metadata header from the one Unity reads.
+    if (!SetEnvironmentVariableW(L"SCPSL_METADATA_VERSION", std::to_wstring(metadataVersion).c_str()))
+        return ReportWindowsFailure(L"SetEnvironmentVariableW", L"IL2CPP metadata version", GetLastError());
 
     path += L"MelonLoader";
 
     if (GetFileAttributesW(path.c_str()) == INVALID_FILE_ATTRIBUTES)
     {
         const DWORD error = GetLastError();
-        if (error == ERROR_FILE_NOT_FOUND || error == ERROR_PATH_NOT_FOUND)
+        if (!fallback && (error == ERROR_FILE_NOT_FOUND || error == ERROR_PATH_NOT_FOUND))
         {
             OutputDebugStringW((L"MelonLoader is absent, starting Unity without mods: " + path + L"\n").c_str());
             return true;
@@ -131,7 +174,22 @@ bool InitializeModding()
     if (!bootstrap)
         return false;
 
+    if (fallback)
+    {
+        // Arm before Unity starts. The bootstrap will not return from il2cpp_init
+        // unless the layer, plugin gate and managed initialization all complete.
+        using Advance = int (__cdecl *)(int);
+        const auto symbol = GetProcAddress(bootstrap, "MelonLoader_OfflineAdvance");
+        Advance advance;
+        static_assert(sizeof(advance) == sizeof(symbol));
+        std::memcpy(&advance, &symbol, sizeof(advance));
+        if (!advance || advance(0) != 1)
+            return ReportFailure(L"MelonLoader cannot enforce offline startup.\n\n"
+                L"Please reinstall the full ModLaunch package.");
+    }
     const std::int32_t status = initialize(bootstrap, unityPlayer);
+    if (fallback && status == BootstrapDisabled)
+        return ReportFailure(L"Offline startup requires MelonLoader. Enable it and remove --no-mods.");
     if (status == BootstrapReady || status == BootstrapDisabled)
         return true;
 

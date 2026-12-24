@@ -1,7 +1,7 @@
 # SCPSL.Modding
 
 The [rolling snapshot](https://github.com/AnomalyLabsIO/SCPSL.Modding/releases/tag/snapshot-latest)
-offers two Windows x64 packages. Both require a game prepared by ModPatch.
+offers two Windows x64 packages. Use ModLaunch to prepare the game and start it.
 
 | Package | Release and local filename | Contents |
 | --- | --- | --- |
@@ -14,13 +14,24 @@ a game installation.
 
 ## Startup
 
-The player requires a copy of the game already prepared by ModPatch. Before
-starting MelonLoader it reads the neutral `SCPSL_MODPATCH` resource from
+On an ordinary launch the player reads the neutral `SCPSL_MODPATCH` resource from
 `GameAssembly.dll` as data. A missing or invalid receipt, including a version
 edit alone, produces a prompt to patch the game and stops startup.
 
-The player sets `SCPSL_GAME_VERSION` and `SCPSL_METADATA_VERSION` in its own
-process. If `MelonLoader/` is absent, it starts Unity directly without mods.
+If patching fails, ModLaunch can start the standalone player with
+`--skip-patch` for this launch. The player then determines the metadata
+layout from the game data and requires the SCP:SL compatibility layer and a
+compatible, enabled MelonLoader bootstrap. The bootstrap checks the managed
+host and core before initialization, including when `--melonloader.basedir`
+selects another installation. The layer applies the required offline changes
+in memory before plugins load. Failure stops startup.
+Minimal alone cannot provide this fallback. Use the full ModLaunch package
+with the standalone loader. The next launch retries normal patching.
+
+The player sets `SCPSL_METADATA_VERSION` for Cpp2IL in its own process.
+The SCP:SL compatibility layer reads the game version from `GameCore.Version`
+before MelonLoader checks plugins and mods. On a patched launch without `MelonLoader/`,
+the player starts Unity directly without mods.
 Extracting Minimal over Full leaves any existing loader in place.
 
 When `MelonLoader/` is present, the player calls
